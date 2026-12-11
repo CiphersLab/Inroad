@@ -4,7 +4,7 @@
 
 Every other autonomous sales agent bills you per token. That is the whole reason they cost what they cost: an agent that thinks in a loop, all day, is an agent that burns API credits in a loop, all day. Vendors solve this by thinking less — shorter prompts, cheaper models, fewer passes.
 
-Sellbird uses the subscription-backed CLI for the provider you choose: `claude` for Claude Code, or an isolated `codex app-server` for Codex. Both return text with model tools disabled. Sellbird handles the prospecting and mail operations itself.
+Sellbird uses the subscription-backed CLI for the provider you choose: `claude` for Claude Code, an isolated `codex app-server` for Codex, or one stateless generation through your own OpenCode install (whichever provider that is signed in to). All return text with model tools disabled. Sellbird handles the prospecting and mail operations itself.
 
 Claude calls run with none of your own Claude Code setup: no `CLAUDE.md` (yours, the project's or any parent folder's), no hooks, skills, plugins, MCP servers or settings files, no tools, in an empty temporary folder, and nothing saved to your Claude transcripts. Your login (subscription or `claude setup-token`) and any admin-managed policy still apply. This needs a Claude CLI with `--safe-mode`; with an older one Sellbird pauses instead of sending prompts unisolated and says to run `claude update`. To check this offline against your installed CLI, with no credentials or network: `SELLBIRD_CLAUDE_CLI_TESTS=1 pytest tests/test_claude_cli_isolation.py`.
 
@@ -22,7 +22,7 @@ Your selected subscription covers model calls, subject to its usage limits. That
 
 For comparison, the tools Sellbird replaces start at $250–500/month — and they are weakest precisely where Sellbird is strongest: small local businesses with 5–50 people, where single-provider contact coverage caps out around 30% and micro-businesses are frequently absent entirely.
 
-**Sellbird also budgets itself.** It reads the active provider's subscription quota and throttles to leave headroom for your own Claude or Codex work. Set `max_daily_claude_percent: 80` for either provider—the setting's name predates Codex support. If quota cannot be read, Sellbird reports it as unavailable and falls back to its daily call budget.
+**Sellbird also budgets itself.** It reads the active provider's subscription quota and throttles to leave headroom for your own Claude, Codex or OpenCode work. Set `max_daily_claude_percent: 80` for any provider-the setting's name predates Codex support. If quota cannot be read, Sellbird reports it as unavailable and falls back to its daily call budget.
 
 Sellbird runs locally with your own login. Check the terms and usage limits of the provider you choose.
 
@@ -53,9 +53,10 @@ Profiling and outbox draining ride along on **every** cycle regardless, because 
 ```
 sellbird/
 ├── main.py              # heartbeat loop
-├── brain.py             # Claude/Codex provider selection + skills + usage
+├── brain.py             # Claude/Codex/OpenCode selection + skills + usage
 ├── claude_runtime.py    # Isolated Claude CLI calls (safe mode, no tools, clean dir)
 ├── codex.py             # Isolated Codex subscription runtime
+├── opencode.py          # Isolated, stateless OpenCode generation
 ├── state.py             # SQLite schema, migrations, observations, cohorts
 ├── signals.py           # the 23-signal catalog Sellbird proposes
 ├── pipeline.py          # DISCOVER → PROFILE chaining

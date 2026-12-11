@@ -1,10 +1,11 @@
 """Brain — Sellbird's thinking engine.
 
 Runs on the operator's Claude subscription (Claude Code headless, the
-default) or, when ``brain.provider: codex`` is configured, their ChatGPT
-subscription through an isolated Codex runtime (see sellbird/codex.py). The
-provider is fixed per Brain; a failing provider never falls back to the
-other one.
+default), when ``brain.provider: codex`` is configured on their ChatGPT
+subscription through an isolated Codex runtime (see sellbird/codex.py), or
+when ``brain.provider: opencode`` is configured through a private, stateless
+OpenCode server (see sellbird/opencode.py). The provider is fixed per Brain; a
+failing provider never falls back to another one.
 """
 
 import asyncio
@@ -40,7 +41,7 @@ _NON_RETRYABLE_PATTERNS = (
 )
 
 
-PROVIDER_LABELS = {"claude": "Claude", "codex": "Codex"}
+PROVIDER_LABELS = {"claude": "Claude", "codex": "Codex", "opencode": "OpenCode"}
 
 # Settings key holding the brain's last health transition, for `sellbird
 # status` and the dashboard: {"provider", "status": "ok"|"paused", "reason",
@@ -48,9 +49,10 @@ PROVIDER_LABELS = {"claude": "Claude", "codex": "Codex"}
 BRAIN_STATUS_KEY = "brain_status"
 
 # Codex failures that repeat on every call until the operator acts (login,
-# CLI version, model choice, an unsafe Codex config layer). After one, the
-# Brain stops starting runtimes until something changes.
-_PERSISTENT_CODEX_KINDS = {"setup", "auth", "isolation"}
+# Provider failures that repeat on every call until the operator acts (login,
+# CLI version, model choice, an unsafe config layer). After one, the Brain
+# stops starting runtimes until something changes.
+_PERSISTENT_PROVIDER_KINDS = {"setup", "auth", "isolation"}
 # Re-check a paused provider at least this often even if nothing changed
 # on disk (e.g. a managed config layer was fixed).
 PROVIDER_RECHECK_SECONDS = 1800
@@ -96,6 +98,16 @@ def _read_knowledge(folder: str, name: str) -> str:
         return read_user_text(shipped / folder / f"{name}.md")
 
 
+class _NoQuota:
+    """A provider with no readable subscription windows (OpenCode)."""
+
+    async def get_utilization(self):
+        return None
+
+    def invalidate(self):
+        pass
+
+
 class Brain:
     def __init__(self, state: StateManager, brain_config=None, transport=None):
         """``transport``, when given, replaces the Claude and Codex CLIs: an
@@ -113,11 +125,12 @@ class Brain:
         self.provider = self.config.provider
         self.model = self.config.model
         self.codex = None
+        self.opencode = None
         # Whether the last think_json got no reply at all (an outage, logout,
         # rate limit or timeout), as opposed to a reply that wasn't valid
         # JSON. Callers that count model failures must not count outages.
         self.last_reply_empty = False
-        # Codex health (unused for Claude, whose behaviour is unchanged).
+        # Provider health (unused for Claude, whose behaviour is unchanged).
         self.unavailable = ""
         self._unavailable_at = 0.0
         self._unavailable_fingerprint = None
@@ -130,6 +143,12 @@ class Brain:
                 model=self.model, reasoning_effort=self.config.reasoning_effort
             )
             self.quota = CodexQuotaClient(self.codex)
+        elif self.provider == "opencode":
+            from sellbird.opencode import OpenCodeClient
+            self.opencode = OpenCodeClient(model=self.model)
+            # OpenCode publishes no subscription windows here: the budget gate
+            # falls back to Sellbird's own call counter.
+            self.quota = _NoQuota()
         else:
             # Lazy import avoids a cycle (quota -> usage -> state).
             from sellbird.integrations.quota import QuotaClient
@@ -155,17 +174,21 @@ class Brain:
     async def preflight(self) -> str:
         """Can this Brain be used right now? Returns "" or the reason not.
 
-        Codex only (Claude keeps its existing behaviour): runs the adapter's
-        full pre-prompt check (CodexClient.preflight): CLI version, route and
-        lockdown attested with no login in the runtime, the native login read
-        only (expiry, renewal), then with the access-only copy the configured
-        model against the catalog, the ChatGPT account, and a started
-        tool-less thread. No turn, so no inference; nothing is written to the
-        native login. While paused, the check is repeated only when the login
-        file or the Codex executable changes, or every
+        Codex and OpenCode only (Claude keeps its existing behaviour): runs the
+        adapter's full pre-prompt check. Codex: CLI version, route and lockdown
+        attested with no login in the runtime, the native login read only
+        (expiry, renewal), then with the access-only copy the configured model
+        against the catalog, the ChatGPT account, and a started tool-less
+        thread. OpenCode: CLI major version, a private server on loopback, the
+        stateless generate route in its OpenAPI document, and an effective
+        config with no MCP servers, plugins or instructions. Neither sends a
+        prompt, so nothing is inferred or metered. While paused, the check is
+        repeated only when the login file or the executable changes, or every
         PROVIDER_RECHECK_SECONDS, so a persistent problem doesn't start
         runtimes every heartbeat.
         """
+        if self.provider == "opencode":
+            return await self._opencode_preflight()
         if self.provider != "codex":
             return await self._claude_preflight()
         from sellbird.codex import CodexError
@@ -179,7 +202,7 @@ class Brain:
         try:
             await self.codex.preflight()
         except CodexError as e:
-            if e.kind in _PERSISTENT_CODEX_KINDS:
+            if e.kind in _PERSISTENT_PROVIDER_KINDS:
                 await self._mark_unavailable(e)
                 return self.unavailable
             return str(e)  # transient: skip this cycle, check again next time
@@ -222,9 +245,41 @@ class Brain:
             await self._mark_available()
         return ""
 
+    async def _opencode_preflight(self) -> str:
+        """OpenCode: CLI major version, a loopback server, the stateless
+        generate route, and an effective config with no MCP servers, plugins
+        or instructions. No prompt is sent. Returns "" or why calls are paused."""
+        from sellbird.opencode import OpenCodeError
+
+        await self._expire_usage_pause()
+        if self.unavailable:
+            unchanged = self.opencode.fingerprint() == self._unavailable_fingerprint
+            recent = time.monotonic() - self._unavailable_at < PROVIDER_RECHECK_SECONDS
+            if unchanged and recent:
+                return self.unavailable
+        try:
+            await self.opencode.preflight()
+        except OpenCodeError as e:
+            if e.kind in _PERSISTENT_PROVIDER_KINDS:
+                await self._mark_unavailable(e)
+                return self.unavailable
+            return str(e)  # transient: skip this cycle, check again next time
+        except Exception as e:
+            return f"OpenCode preflight failed unexpectedly ({type(e).__name__})."
+        if self.unavailable:
+            await self._mark_available()
+        elif not self._status_synced:
+            logger.info(
+                f"OpenCode ready: {self.opencode.model or 'the configured default model'}, "
+                "stateless generate, isolation verified (no prompt sent).")
+            self._status_synced = True
+        return ""
+
     def _fingerprint(self):
         if self.provider == "codex":
             return self.codex.fingerprint()
+        if self.provider == "opencode":
+            return self.opencode.fingerprint()
         from sellbird.claude_runtime import fingerprint
         return fingerprint()
 
@@ -296,6 +351,11 @@ class Brain:
                                                timeout=timeout, agent=agent, task=task)
         if self.provider == "codex":
             return await self._think_codex(
+                prompt, session_id=session_id, timeout=timeout,
+                max_retries=max_retries, agent=agent, task=task,
+            )
+        if self.provider == "opencode":
+            return await self._think_opencode(
                 prompt, session_id=session_id, timeout=timeout,
                 max_retries=max_retries, agent=agent, task=task,
             )
@@ -482,7 +542,7 @@ class Brain:
                     logger.warning(f"Codex call failed: {e}")
                     continue
                 logger.error(f"Codex call failed: {e}")
-                if e.kind in _PERSISTENT_CODEX_KINDS:
+                if e.kind in _PERSISTENT_PROVIDER_KINDS:
                     await self._mark_unavailable(e)
                 elif e.kind == "usage_limit":
                     await self._start_usage_pause()
@@ -529,6 +589,88 @@ class Brain:
             source="codex_app_server",
             provider="codex",
             **result.usage,
+        )
+
+    async def _think_opencode(
+        self,
+        prompt: str,
+        session_id: str | None,
+        timeout: float,
+        max_retries: int,
+        agent: str,
+        task: str,
+    ) -> str:
+        """One isolated, stateless OpenCode generation per attempt
+        (see sellbird/opencode.py)."""
+        from sellbird.opencode import OpenCodeError
+
+        paused = self.paused_reason
+        if paused:
+            logger.debug(f"OpenCode call skipped: {paused}")
+            return ""
+        logger.debug(f"Brain call via OpenCode (label={session_id})")
+        last_error = ""
+        for attempt in range(max_retries + 1):
+            if attempt > 0:
+                delay = RETRY_BASE_DELAY * (2 ** (attempt - 1))
+                logger.info(
+                    f"Retrying OpenCode call in {delay:.0f}s "
+                    f"(attempt {attempt + 1}/{max_retries + 1})..."
+                )
+                await asyncio.sleep(delay)
+            try:
+                result = await self.opencode.run(
+                    prompt, timeout=timeout, skip_if=lambda: self.paused_reason)
+            except OpenCodeError as e:
+                if e.kind == "paused":
+                    logger.debug(f"OpenCode call skipped: {e}")
+                    return ""
+                last_error = str(e)
+                if e.retryable:
+                    logger.warning(f"OpenCode call failed: {e}")
+                    continue
+                logger.error(f"OpenCode call failed: {e}")
+                if e.kind in _PERSISTENT_PROVIDER_KINDS:
+                    await self._mark_unavailable(e)
+                return ""
+            except Exception as e:
+                # Not expected (the adapter reports failures as OpenCodeError);
+                # log only the type, since messages could carry call details.
+                logger.error(f"OpenCode call failed unexpectedly ({type(e).__name__}).")
+                return ""
+
+            try:
+                await self.state.increment_usage(provider="opencode")
+            except Exception as e:
+                logger.warning(f"Failed to record usage counter: {e}")
+            try:
+                await self._record_opencode_usage(result, agent=agent, task=task,
+                                                  label=session_id or "")
+            except Exception as e:
+                logger.warning(f"Failed to record usage event: {e}")
+            return result.text
+
+        logger.error(
+            f"OpenCode call failed after {max_retries + 1} attempts. "
+            f"Last error: {last_error[:200]}"
+        )
+        return ""
+
+    async def _record_opencode_usage(self, result, agent: str, task: str, label: str):
+        """One usage row per OpenCode call. OpenCode's stateless generate
+        endpoint reports no token counts, and the provider may be a
+        subscription or a per-token key, so cost is recorded as 0 and the
+        daily call counter is the budget."""
+        if not agent and label.startswith("sellbird-"):
+            agent = label[len("sellbird-"):].split("-")[0]
+        await self.state.record_usage_event(
+            agent=agent,
+            task=task or label,
+            model=result.model,
+            duration_ms=result.duration_ms,
+            num_turns=1,
+            source="opencode_generate",
+            provider="opencode",
         )
 
     @staticmethod

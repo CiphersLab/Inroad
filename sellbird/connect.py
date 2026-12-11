@@ -1,9 +1,8 @@
 """`sellbird connect`: put Sellbird into every agent on this machine in one step.
 
-It finds Claude Code, Claude desktop and Codex (the Codex CLI and the Codex
-app share ~/.codex/config.toml), shows what it will add to each, and adds them
-all on one yes. `sellbird connect claude-desktop` (or `claude`, `codex`) does
-one; `--remove` takes Sellbird out again.
+It finds Claude Code, Claude desktop, Codex and OpenCode, shows what it will
+add to each, and adds them all on one yes. `sellbird connect claude-desktop`
+(or `claude`, `codex`, `opencode`) does one; `--remove` takes Sellbird out again.
 
 The writing is `mcp_install`'s: the same merge, backup, refusal of a Sellbird
 entry this command didn't write, re-read and verify. No entry holds a token:
@@ -30,8 +29,9 @@ from sellbird import mcp_install as mi
 from sellbird.paths import HOME_ENV, PROJECT_ROOT
 from sellbird.workspace_home import NotOnHosted, require_self_hosted
 
-TARGETS = ("claude", "claude_desktop", "codex")
-NONE_FOUND = ("No agent found on this machine: no Claude Code, no Claude desktop, no Codex.\n"
+TARGETS = ("claude", "claude_desktop", "codex", "opencode")
+NONE_FOUND = ("No agent found on this machine: no Claude Code, no Claude desktop, no "
+              "Codex, no OpenCode.\n"
               "Install one, then run sellbird connect again. To add Sellbird by hand, "
               "sellbird mcp install --print shows the entry.")
 CHATGPT_NOTE = ("ChatGPT and claude.ai in a browser can't reach Sellbird on this machine. "
@@ -41,6 +41,7 @@ AFTER = {
     "claude_desktop": ("In Claude desktop, quit it completely and open it again, then ask: "
                        "\"Open Sellbird\"."),
     "codex": "In Codex, start a new session and ask: \"Open Sellbird\".",
+    "opencode": "In OpenCode, start a new session and ask: \"Open Sellbird\".",
 }
 
 
@@ -54,6 +55,8 @@ def detect(*, home: Path, env: Mapping[str, str], which=shutil.which,
         found.append("claude_desktop")
     if mi._codex_detected(which, env, home):
         found.append("codex")
+    if mi._opencode_detected(which, env, home):
+        found.append("opencode")
     return found
 
 
@@ -66,6 +69,9 @@ def plan(target: str, remove: bool, *, home: Path, env: Mapping[str, str],
     if target == "claude_desktop":
         fn = mi.plan_uninstall_claude_desktop if remove else mi.plan_claude_desktop
         return fn(env=env, home=home, platform=platform)
+    if target == "opencode":
+        fn = mi.plan_uninstall_opencode if remove else mi.plan_opencode
+        return fn(env=env, home=home, which=which, runner=runner)
     fn = mi.plan_uninstall_codex if remove else mi.plan_codex
     return fn(env=env, home=home)
 
@@ -278,5 +284,6 @@ def apply_one(agent: str, action: str, *, home: Path | None = None,
         return {"success": False, "message": str(e)}
     nxt = {"claude": "Start a new Claude Code session.",
            "claude_desktop": "Quit Claude desktop completely and open it again.",
-           "codex": "Start a new Codex session."}[target]
+           "codex": "Start a new Codex session.",
+           "opencode": "Start a new OpenCode session."}[target]
     return {"success": True, "message": message, "next": nxt}

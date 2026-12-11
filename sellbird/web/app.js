@@ -407,7 +407,7 @@ function actionText(a) {
     case 'consent_recorded': return 'You recorded consent · ' + escHtml(d.channel === 'call' ? 'calls' : 'texts') + ' · ' + escHtml(d.status === 'granted' ? 'yes' : 'taken back');
     case 'meeting_booked': return 'Meeting booked' + (d.cancelled ? ' · ' + n(d.cancelled, 'queued email', 'queued emails') + ' cancelled' : '');
     case 'agent_connect': {
-      const name = own({'claude': 'Claude Code', 'claude-desktop': 'Claude desktop', 'codex': 'Codex'}, d.agent) || 'an agent';
+      const name = own({'claude': 'Claude Code', 'claude-desktop': 'Claude desktop', 'codex': 'Codex', 'opencode': 'OpenCode'}, d.agent) || 'an agent';
       return d.action === 'remove' ? 'You took Sellbird out of ' + name : 'You connected Sellbird to ' + name;
     }
     case 'pane_link_made': return 'Opened the dashboard in its browser pane';
@@ -1688,6 +1688,7 @@ async function loadSettings() {
   savedPh('imap-pass', data.imap_password_set, 'Same as SMTP password');
   document.getElementById('imap-same-pass').checked = !data.imap_password_set;
   savedPh('instantly-key', data.instantly_api_key_set, 'Enter your Instantly API key');
+  savedPh('resend-key', data.resend_api_key_set, 're_...');
   savedPh('reoon-key', data.reoon_api_key_set, '600 free/mo, reoon.com/email-verifier');
   savedPh('zerobounce-key', data.zerobounce_api_key_set, '100 free/mo, best for M365/Workspace catch-alls');
   savedPh('hunter-key', data.hunter_api_key_set, '50 free/mo + email-pattern lookup');
@@ -1714,6 +1715,7 @@ async function loadSettings() {
   tag('reoon-status', data.reoon_api_key_set, 'set');
   tag('zerobounce-status', data.zerobounce_api_key_set, 'set');
   tag('hunter-status', data.hunter_api_key_set, 'set');
+  tag('resend-status', data.resend_api_key_set, 'set');
 }
 
 function saveGmail() {
@@ -1741,6 +1743,13 @@ function saveSmtp() {
   if (imapPass) payload.IMAP_PASSWORD = imapPass;
   else if (document.getElementById('imap-same-pass').checked) payload.IMAP_PASSWORD = '';
   saveEnv(payload, 'SMTP settings saved.').then(loadSettings);
+}
+
+function saveResend() {
+  const key = document.getElementById('resend-key').value.trim();
+  if (!key) { showToast('Paste your Resend API key first.', 'error'); return; }
+  saveEnv({RESEND_API_KEY: key},
+          'Resend key saved. Fill the IMAP fields above so replies can be read.').then(loadSettings);
 }
 
 function saveMicrosoft() {
@@ -1881,17 +1890,27 @@ async function loadLogs() {
 function brainCallChips(data) {
   const chip = (label, n) => '<span class="chip">' + label + ' calls today <b>' + escHtml(String(n || 0)) + '</b></span>';
   const codex = data.codex_calls_today || 0;
+  const opencode = data.opencode_calls_today || 0;
   const st = data.brain_status || {};
   // A paused brain must not look healthy: say so, and why.
+  const pausedName = st.provider === 'codex' ? 'Codex'
+    : st.provider === 'opencode' ? 'OpenCode'
+    : st.provider === 'claude' ? 'Claude' : 'Brain';
   const paused = st.status === 'paused'
     ? '<span class="chip" title="' + escHtml(st.reason || '') + '">' +
-      escHtml(st.provider === 'codex' ? 'Codex' : 'Brain') + ' <b>paused</b>: ' +
+      escHtml(pausedName) + ' <b>paused</b>: ' +
       escHtml((st.reason || '').slice(0, 120)) + '</span>'
     : '';
   if (data.brain_provider === 'codex') {
-    return paused + chip('Codex', codex) + (data.claude_calls_today ? chip('Claude', data.claude_calls_today) : '');
+    return paused + chip('Codex', codex) + (data.claude_calls_today ? chip('Claude', data.claude_calls_today) : '')
+      + (opencode ? chip('OpenCode', opencode) : '');
   }
-  return paused + chip('Claude', data.claude_calls_today) + (codex ? chip('Codex', codex) : '');
+  if (data.brain_provider === 'opencode') {
+    return paused + chip('OpenCode', opencode) + (data.claude_calls_today ? chip('Claude', data.claude_calls_today) : '')
+      + (codex ? chip('Codex', codex) : '');
+  }
+  return paused + chip('Claude', data.claude_calls_today) + (codex ? chip('Codex', codex) : '')
+    + (opencode ? chip('OpenCode', opencode) : '');
 }
 
 function fmtTokens(n) {
@@ -1919,11 +1938,15 @@ function emailTag(p) {
 function quotaCardHtml(data) {
   const provider = data && data.quota_provider;
   if (!provider) return '';
-  const title = provider === 'codex' ? 'Codex (ChatGPT plan) Quota' : 'Claude Subscription Quota';
+  const title = provider === 'codex' ? 'Codex (ChatGPT plan) Quota'
+    : provider === 'opencode' ? 'OpenCode Usage'
+    : 'Claude Subscription Quota';
   let html = '<h2>' + escHtml(title) + '</h2>';
   if (!data.quota || !Object.keys(data.quota).length) {
     const why = provider === 'codex'
       ? "Quota unavailable: Sellbird couldn't read your ChatGPT plan's limits (check codex login, the Codex CLI version, and network)."
+      : provider === 'opencode'
+      ? "OpenCode reports no subscription windows here, so budgets count Sellbird's own calls."
       : "Quota unavailable: Sellbird couldn't read your Claude subscription's limits (check claude login and network).";
     return html + '<p class="muted">' + escHtml(why) + ' Until it can, budgets count Sellbird\'s own calls.</p>';
   }
@@ -2010,7 +2033,7 @@ async function loadUsage() {
   const anyRows = (data.by_agent || []).length || (data.by_task || []).length;
   if (!anyRows) {
     tablesEl.innerHTML = emptyState(icon('usage'), 'No usage recorded yet',
-      'Once Sellbird starts making model calls (Claude or Codex), every one is logged here with exact calls and tokens by provider, agent and task.');
+      'Once Sellbird starts making model calls (Claude, Codex or OpenCode), every one is logged here with calls and tokens by provider, agent and task.');
   } else {
     const providers = data.by_provider || [];
     const showProviders = providers.length > 1 || (providers.length === 1 && providers[0].provider !== 'claude');
@@ -3320,7 +3343,10 @@ async function loadInboxes() {
   html += '<div class="inbox-list">';
   list.forEach((ib, i) => {
     const letter = (ib.address || '?').charAt(0).toUpperCase();
-    const sub = [ib.name, ib.main ? 'Main mailbox' : (INBOX_KINDS[ib.provider === 'google' ? 'gmail' : ib.provider] || [ib.provider])[0]]
+    const kindLabel = ib.provider === 'google' ? 'Gmail'
+      : ib.provider === 'resend' ? 'Resend'
+      : (INBOX_KINDS[ib.provider] || [ib.provider])[0];
+    const sub = [ib.name, ib.main ? 'Main mailbox' : kindLabel]
       .filter(Boolean).join(' · ');
     html += '<button class="inbox-row" onclick="openInbox(' + i + ')" aria-label="Open ' + escHtml(ib.address || 'main mailbox') + '">' +
       '<span class="inbox-avatar" aria-hidden="true">' + escHtml(letter) + '</span>' +
@@ -5113,7 +5139,7 @@ async function loadAgentConnect() {
       (a.action ? '<button class="btn ' + (a.action === 'connect' || a.state === 'moved' ? 'btn-primary' : 'btn-secondary') + ' btn-sm" ' +
         'onclick="connectAgent(\'' + escHtml(a.agent) + '\', \'' + a.action + '\', this, ' + (a.state === 'elsewhere' ? '1' : '0') + ')">' + verb[a.action] + '</button>' : '') + '</div>';
   }).join('');
-  el.innerHTML = (rows || '<div class="row"><div class="grow"><p class="t">No agent found here</p><p class="s">Install Claude Code, Claude desktop or Codex, then come back.</p></div></div>') +
+  el.innerHTML = (rows || '<div class="row"><div class="grow"><p class="t">No agent found here</p><p class="s">Install Claude Code, Claude desktop, Codex or OpenCode, then come back.</p></div></div>') +
     '<p class="w-f">Your agent gets its own key, never yours, and no key goes into its settings. A copy of each settings file is kept before it changes. ' +
     'ChatGPT and claude.ai in a browser can\'t reach Sellbird on this computer: on a ChatGPT plan, use Codex.</p>';
 }

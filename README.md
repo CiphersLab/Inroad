@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<p align="center"><strong>The open-source outreach platform that lives inside your agent, on your Claude or ChatGPT plan.</strong></p>
+<p align="center"><strong>The open-source outreach platform that lives inside your agent, on a subscription you already pay for.</strong></p>
 
 <p align="center">
 Sellbird finds companies that need what you sell, finds the person who decides, checks their email address, writes each one a personal cold email, sends it and handles the replies.
@@ -33,9 +33,11 @@ It runs on your own machine, and by default nothing goes out until you approve i
 
 Coming soon: a hosted version of Sellbird, at sellbird.ai.
 
+**Also new:** Sellbird can think through **OpenCode** (`brain.provider: opencode`) and send through **Resend** (`channels.email.provider: resend`, replies read over IMAP). Both are opt-in and sit alongside the existing Claude, Codex, Gmail, Microsoft 365 and SMTP setups: see [OpenCode](docs/opencode.md) and [Resend](docs/resend.md).
+
 ## Inside your agent
 
-New in 0.5: Sellbird lives where you already work, in Claude Code, Claude desktop and Codex. Run `sellbird connect` once (or press **Connect** in the dashboard), then ask your agent **"What needs me?"** or **"What did you do overnight?"**. It answers with a card in the chat: what Sellbird did, what waits for your OK, how each campaign is doing. One click opens the full app beside the chat, already signed in.
+Sellbird lives where you already work: Claude Code, Claude desktop, Codex and OpenCode. Run `sellbird connect` once (or press **Connect** in the dashboard), then ask your agent **"What needs me?"** or **"What did you do overnight?"**. It answers with a card in the chat: what Sellbird did, what waits for your OK, how each campaign is doing. One click opens the full app beside the chat, already signed in. (In OpenCode the same answers arrive as text, and the app opens in your browser instead of a side panel.)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/in-claude-dark.png">
@@ -75,10 +77,12 @@ Sellbird is a pipeline you can run end to end, or stop at any step.
 | **Learn why they'd buy** | Reads each company's own website for the buying signals you confirmed, like no online booking, ads running or a role they're hiring for. No model calls, no cost. | [Signals](docs/signals-and-pipeline.md) |
 | **Find who decides** | Finds the owner or manager named on the company's own pages, two people per company at most. | [Enrich](docs/signals-and-pipeline.md#3-enrich--who-decides) |
 | **Check the address** | Learns the company's email pattern and verifies one address. Every address is marked verified, risky, guess or invalid, and only deliverable ones are ever sent to. | [Verify](docs/signals-and-pipeline.md#4-verify--can-you-reach-them) |
-| **Write and send** | Writes a short sequence for each person from what it found, then sends from your Gmail, Microsoft 365 or SMTP mailbox inside your daily limit and their office hours. | [Sending](docs/approval-and-sending.md) |
+| **Write and send** | Writes a short sequence for each person from what it found, then sends from your Gmail, Microsoft 365, SMTP or Resend mailbox inside your daily limit and their office hours. | [Sending](docs/approval-and-sending.md) |
 | **Handle replies** | Reads every reply, drafts an answer, sets auto-replies aside, honours opt-outs at once, and hands you anything it shouldn't answer alone. | [Dashboard](docs/dashboard.md) |
 
 Only want the list? Stop after verifying and run `sellbird export` for a sequencer-ready CSV of everything it found.
+
+Sending goes through a mailbox you own: Gmail / Google Workspace, Microsoft 365, any SMTP + IMAP mailbox, or **Resend** for a domain you verify with them (Resend sends; replies are read from your mailbox over IMAP). Instantly remains supported as the legacy platform. Nothing switches provider on its own: you choose `channels.email.provider`.
 
 ```
 $ sellbird run
@@ -97,14 +101,15 @@ Cycle complete. Sleeping for 15 minutes.
 
 ## No model API bill
 
-Sellbird thinks through the Claude Code CLI on your Claude Pro or Max plan, or through Codex on a ChatGPT plan. There's no API key and no per-token billing, and Sellbird throttles itself to leave room for your own work.
+Sellbird thinks through the Claude Code CLI on your Claude Pro or Max plan, or through Codex on a ChatGPT plan. There's no API key and no per-token billing, and Sellbird throttles itself to leave room for your own work. It can also think through OpenCode (`brain.provider: opencode`), which uses whatever provider that install is signed in to: a subscription there still means no API bill, an API key there means you pay that provider directly. Sellbird never adds a key of its own.
 
 | | |
 |---|---|
 | Claude Pro or Max, or a ChatGPT plan with Codex | the subscription you already have |
+| OpenCode (optional) | whatever provider your OpenCode uses; a subscription there costs nothing extra |
 | Finding businesses | **$0** on the default source, or about $0.37 per 1,000 on the cheapest paid one |
 | Reading their websites | **$0**: three HTTP requests each, no model call |
-| Writing and sending | your subscription and a mailbox (about $7 a month for Google Workspace) |
+| Writing and sending | your subscription and a mailbox (Google Workspace from about $7 a month, or Resend's free tier) |
 | Prospecting tools | **None.** No Apollo, ZoomInfo, Clearbit or Clay. |
 
 How the loop, the budget and the isolation work: [How Sellbird works](docs/how-it-works.md).
@@ -114,8 +119,8 @@ How the loop, the budget and the isolation work: [How Sellbird works](docs/how-i
 You need:
 
 - **Python 3.11 or newer.** macOS ships 3.9, so run `brew install python@3.13` first if `python3 --version` says so.
-- **Claude Pro or Max** with the CLI signed in (`claude login`), or a **ChatGPT plan with the Codex CLI** ([Codex setup](docs/codex.md)).
-- **A mailbox to send from**, ideally Google Workspace on a separate sending domain. [Microsoft 365](docs/microsoft365.md) and SMTP work too.
+- **Claude Pro or Max** with the CLI signed in (`claude login`), a **ChatGPT plan with the Codex CLI** ([Codex setup](docs/codex.md)), or **OpenCode** signed in to a provider ([OpenCode](docs/opencode.md)).
+- **A mailbox to send from**, ideally Google Workspace on a separate sending domain. [Microsoft 365](docs/microsoft365.md), SMTP and [Resend](docs/resend.md) work too. Resend sends for your verified domain; replies are read from your mailbox over IMAP, and `sellbird resend test` checks the key, domain and IMAP in one go.
 - **Warmup on that mailbox.** We recommend [TrulyInbox](https://trulyinbox.com/?via=sellbird): it warms a new mailbox before cold email and keeps it out of spam after, and Sellbird reads its inbox rate to tell you when you're ready.
 - **An address checker.** Without one, found addresses are guesses and are never sent. We recommend [Reoon](https://www.reoon.com/email-verifier/) for its free tier (600 checks a month), and [ZeroBounce](https://www.zerobounce.net/members/signup) as well if you write to Microsoft 365 or Google Workspace domains.
 
@@ -129,7 +134,7 @@ cd sellbird
 claude
 ```
 
-Then say **"set up Sellbird for me"**. The repo's `CLAUDE.md` turns Claude Code into the setup guide: it checks where you are, installs what's missing, asks what it needs and trains Sellbird on your product.
+Then say **"set up Sellbird for me"**. The repo's `CLAUDE.md` turns Claude Code into the setup guide: it checks where you are, installs what's missing, asks what it needs and trains Sellbird on your product. OpenCode users can ask it to read `CLAUDE.md` (or add `"instructions": ["CLAUDE.md"]` to their OpenCode config) and get the same wizard.
 
 ### Or do it yourself
 
@@ -162,14 +167,16 @@ On Linux you can also [run it with Docker](docs/docker.md).
 sellbird connect
 ```
 
-It finds Claude Code, Claude desktop and Codex on your machine, shows the line it will add to each, and adds them all on one yes. Then ask your agent "Open Sellbird" or "What needs me?":
+It finds Claude Code, Claude desktop, Codex and OpenCode on your machine, shows the line it will add to each, and adds them all on one yes. Then ask your agent "Open Sellbird" or "What needs me?":
 
-- **Claude Code** and **Codex** (the CLI and the app): start a new session.
+- **Claude Code**, **Codex** (the CLI and the app) and **OpenCode**: start a new session.
 - **Claude desktop**: quit it completely and open it again. It can open the dashboard in its side panel and show cards in the chat.
 
 Or click **Connect** in the dashboard, under Set up, Your agent: one row per agent, with Connect, Reconnect (when Sellbird has moved) or Remove. It works on macOS and Windows, including the Microsoft Store build of Claude desktop.
 
-`sellbird connect claude-desktop` (or `claude`, `codex`) does just one. `sellbird connect --remove` takes Sellbird out again. Nothing goes into those configs but the command and Sellbird's folder: no key, no token.
+`sellbird connect claude-desktop` (or `claude`, `codex`, `opencode`) does just one. `sellbird connect --remove` takes Sellbird out again. Nothing goes into those configs but the command and Sellbird's folder: no key, no token.
+
+In OpenCode the tools work the same way, but the small cards arrive as text and the dashboard opens in your browser rather than a side panel: OpenCode has no MCP-Apps host. See [OpenCode](docs/opencode.md).
 
 ChatGPT and claude.ai in a browser connect from their own servers, so they can't reach Sellbird on your machine. On a ChatGPT plan, use Codex.
 
@@ -184,11 +191,11 @@ Details: [Approval and sending](docs/approval-and-sending.md) and [Legal and del
 ```bash
 git pull
 pip install -e .
-sellbird connect        # once: adds Sellbird to Claude Code, Claude desktop and Codex
+sellbird connect        # once: adds Sellbird to Claude Code, Claude desktop, Codex and OpenCode
 sellbird dashboard
 ```
 
-Your config, data and dashboard sign-in carry over, and nothing needs editing. If you added Sellbird to an agent by hand before, `sellbird connect` shows the change and replaces that entry on your yes, keeping a copy of each settings file. The [changelog](CHANGELOG.md) has the full list, under "Upgrading from 0.3 and 0.4".
+Your config, data and dashboard sign-in carry over, and nothing needs editing. If you added Sellbird to an agent by hand before, `sellbird connect` shows the change and replaces that entry on your yes, keeping a copy of each settings file. OpenCode and Resend are opt-in: set `brain.provider: opencode` or `channels.email.provider: resend` when you want them. The [changelog](CHANGELOG.md) has the full list, under "Upgrading from 0.3 and 0.4".
 
 ## Upgrading from Harvey
 
@@ -239,10 +246,11 @@ database, the logs and the dashboard token.
 | [Configuration and commands](docs/configuration.md) | `.env`, `sellbird.yaml` and every command |
 | [Extensions](docs/extensions.md) | Adding routes, heartbeat steps and commands from a separate package |
 | [Using a ChatGPT plan (Codex)](docs/codex.md) | Running on Codex instead of Claude |
+| [OpenCode](docs/opencode.md) | Connecting Sellbird to OpenCode (V1 and V2 config), and thinking with OpenCode as the brain |
 | [Sellbird inside your agent app](docs/agent-app.md) | Connecting your agent, cards in the chat, and the dashboard in its side panel |
 | [Inbound leads](docs/inbound-leads.md) · [Texting](docs/texting.md) · [Mentions](docs/mentions.md) · [Social](docs/social.md) · [Events](docs/events.md) | Leads from your forms, consent-first texts, brand mentions, social playbooks and webhooks |
 | [Legal and deliverability](docs/deliverability.md) | The rules you're sending under, and warmup |
-| [Microsoft 365](docs/microsoft365.md) · [Precleared](docs/precleared.md) | Provider setup guides |
+| [Microsoft 365](docs/microsoft365.md) · [Resend](docs/resend.md) · [Precleared](docs/precleared.md) | Provider setup guides |
 | [Docker](docs/docker.md) · [Troubleshooting](docs/troubleshooting.md) · [Roadmap](docs/roadmap.md) | Running, fixing and what's next |
 
 ## Contributing

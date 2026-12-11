@@ -88,6 +88,8 @@ async def test_the_heartbeat_records_and_clears_it(state):
 @pytest.mark.parametrize("reason,fix", [
     ("Gmail: not signed in to Gmail. Run 'sellbird gmail auth'.", "sellbird gmail auth"),
     ("Microsoft: not authorized. Run 'sellbird microsoft auth'.", "sellbird microsoft auth"),
+    ("Resend can't read replies by itself. Set IMAP_HOST, IMAP_USERNAME and "
+     "IMAP_PASSWORD in .env", "IMAP_HOST"),
     ("inbox has more than 40 pages; refusing a partial read", "more mail"),
     ("Graph 503 on GET /me/messages", "tries again every cycle"),
 ])

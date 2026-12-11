@@ -53,6 +53,9 @@ def held_message(hold: dict, waiting: int) -> tuple[str, str]:
             fix = "Run `sellbird gmail auth` to sign in again."
         elif "sellbird microsoft auth" in low:
             fix = "Run `sellbird microsoft auth` to sign in again."
+        elif "imap_host" in low or "resend can't read replies" in low:
+            fix = ("Add IMAP_HOST, IMAP_USERNAME and IMAP_PASSWORD for the mailbox that "
+                   "receives replies to .env, then restart Sellbird.")
         elif "imap login" in low and ("app password" in low or "invalid credentials" in low):
             fix = ("Make an app password for that inbox and connect it again "
                    "(`sellbird inboxes connect`), or remove the inbox if Sellbird shouldn't read it.")

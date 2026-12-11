@@ -22,6 +22,7 @@ COMMON_DKIM_SELECTORS = (
     "google", "default", "selector1", "selector2", "k1", "k2", "s1", "s2",
     "mail", "dkim", "fm1", "fm2", "fm3", "zoho", "zmail", "mxvault",
     "protonmail", "protonmail2", "mandrill", "smtp", "sig1", "everlytickey1",
+    "resend",
 )
 
 # (zone, how a "query refused" answer looks) - public resolvers like 8.8.8.8

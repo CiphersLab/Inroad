@@ -13,10 +13,10 @@ persona:      { name, company, role, email, tone }
 product:      { name, description, pricing, key_benefits, objection_responses, offer }
 icp:          { industries, titles, company_size, geography, hiring_signals, geo_coordinates }
 channels:
-  email:      { provider: gmail | microsoft | smtp | instantly, max_daily_sends, per_inbox_daily_cap,
+  email:      { provider: gmail | microsoft | smtp | resend | instantly, max_daily_sends, per_inbox_daily_cap,
                 require_approval, send_to_risky, min_write_score, max_bounce_rate, follow_ups, warmup, send_window, signature }
 usage:        { max_daily_claude_percent, heartbeat_interval_minutes, quiet_hours }
-brain:        { provider: claude | codex, model, reasoning_effort }   # optional; claude by default
+brain:        { provider: claude | codex | opencode, model, reasoning_effort }   # optional; claude by default
 writer:       { humanizer, site_facts, require_tip }   # optional; humanizer true adds one editing pass per batch using ~/.claude/skills/humanizer/SKILL.md
               # site_facts (default true): the Writer sees what the free homepage signals found (no structured data,
               # a stale or very small site, AI crawlers blocked) so an email can name one concrete thing to change.
@@ -33,7 +33,7 @@ writer:       { humanizer, site_facts, require_tip }   # optional; humanizer tru
 drafts for: a prospect below it keeps its deliverable address but gets no
 sequence, so Claude calls and sends go to the best matches first.
 
-`follow_ups` (default true) set to `false` makes a campaign stage only its first email on Gmail, Microsoft and SMTP. Steps 2 and 3 are never prepared, so none can go out to someone who has not answered. A reply is still read, and the answer waits in the Outbox for you as usual. The Writer still drafts the whole sequence; the Sender just doesn't stage the later steps.
+`follow_ups` (default true) set to `false` makes a campaign stage only its first email on Gmail, Microsoft, SMTP and Resend. Steps 2 and 3 are never prepared, so none can go out to someone who has not answered. A reply is still read, and the answer waits in the Outbox for you as usual. The Writer still drafts the whole sequence; the Sender just doesn't stage the later steps.
 
 `max_daily_claude_percent` caps whichever subscription `brain.provider` uses (the name predates Codex support).
 
@@ -63,13 +63,14 @@ sellbird suppressions [add|remove <value>]  # addresses and domains never emaile
 sellbird inboxes list|connect|test|pause|resume|cap|name|remove|use  # several sending inboxes
 sellbird tray                  # menu-bar (macOS) / tray (Windows) icon; --status prints the state
 sellbird autostart install|uninstall|status  # start the tray at login
-sellbird connect [claude|claude-desktop|codex]  # add Sellbird to your agents (all found, by default)
-sellbird mcp install [claude|claude-desktop|codex]  # the same for one agent
+sellbird connect [claude|claude-desktop|codex|opencode]  # add Sellbird to your agents (all found, by default)
+sellbird mcp install [claude|claude-desktop|codex|opencode]  # the same for one agent
 sellbird warmup [domain]       # is the sending domain ready? (SPF/DKIM/DMARC, age, blocklists, warmup)
 sellbird trulyinbox connect    # connect TrulyInbox so Sellbird reads the mailbox's warmup
 sellbird retry-writes          # retry prospects the Writer gave up on
 sellbird gmail auth            # one-time Gmail OAuth
 sellbird microsoft auth|test  # one-time Microsoft 365 sign-in (docs/microsoft365.md)
+sellbird resend test          # Resend key, sending domain and IMAP login (docs/resend.md)
 ```
 
 Prospect CSV exports exclude opted-out contacts, including when using
@@ -143,9 +144,10 @@ as services instead.
 ## Your coding agent (MCP)
 
 `sellbird connect` adds Sellbird to every agent it finds here: Claude Code,
-Claude desktop and Codex, on one yes (`sellbird connect --remove` takes it out).
-`sellbird mcp install` does one agent: Claude Code by default,
-`sellbird mcp install claude-desktop` or `codex` for the others. Both show the exact change to your agent's config first and applies it
+Claude desktop, Codex and OpenCode, on one yes (`sellbird connect --remove`
+takes it out). `sellbird mcp install` does one agent: Claude Code by default,
+`sellbird mcp install claude-desktop`, `codex` or `opencode` for the others.
+Both show the exact change to your agent's config first and applies it
 only on a yes, touches only its own entry, and refuses if a Sellbird entry it
 didn't write is already there. `--print` shows the entry to add by hand to any
 other MCP client; `sellbird mcp uninstall` takes it out again.

@@ -248,6 +248,8 @@ def cmd_status(args):
         by_provider = summary.get("usage_today_by_provider", {})
         print(f"  Claude calls today:   {by_provider.get('claude', summary['usage_today'])}")
         print(f"  Codex calls today:    {by_provider.get('codex', 0)}")
+        if by_provider.get("opencode"):
+            print(f"  OpenCode calls today: {by_provider['opencode']}")
         from sellbird.config import compliance_notice, load_config, sending_notice
         loaded = None
         try:
@@ -316,14 +318,18 @@ def cmd_status(args):
                     healthy = False
                     print(f"  Brain:                {label} NOT READY")
                     print(f"                        {problem}")
-                elif brain.provider == "codex":
-                    print(f"  Brain:                {label} ready (CLI, isolation, login, "
-                          "model and account checked; no prompt sent)")
+                elif brain.provider in ("codex", "opencode"):
+                    detail = ("CLI, isolation, login, model and account checked"
+                              if brain.provider == "codex" else
+                              "CLI, loopback server, config isolation and endpoint checked")
+                    print(f"  Brain:                {label} ready ({detail}; "
+                          "no prompt sent)")
                 else:
                     print(f"  Brain:                {label} CLI isolation flags present "
                           "(login not checked: Claude is checked by its first call)")
         elif brain_status.get("status") == "paused":
-            label = {"claude": "Claude", "codex": "Codex"}.get(brain_status.get("provider"), "Brain")
+            label = {"claude": "Claude", "codex": "Codex",
+                     "opencode": "OpenCode"}.get(brain_status.get("provider"), "Brain")
             print(f"  Brain:                {label} PAUSED since {brain_status.get('since', '?')}")
             print(f"                        {brain_status.get('reason', '')}")
         print()
@@ -365,7 +371,8 @@ def cmd_usage(args):
         except Exception:
             pass
 
-        label = {"claude": "Claude", "codex": "Codex"}.get(provider, "Brain")
+        label = {"claude": "Claude", "codex": "Codex", "opencode": "OpenCode"}.get(
+            provider, "Brain")
         print(f"\n  {label} Usage")
         print("  " + "=" * 52)
         if windows:
@@ -379,6 +386,9 @@ def cmd_usage(args):
                   "version, and network).")
         elif provider == "claude":
             print("  Quota gauge unavailable (run 'claude login' or check network).")
+        elif provider == "opencode":
+            print("  OpenCode reports no subscription windows here; Sellbird budgets "
+                  "by its own daily call limit.")
 
         totals = await state.usage_totals()
         print()
@@ -529,6 +539,19 @@ def cmd_microsoft(args):
             print(f"\n  {'✓' if ok else '✗'} {detail}\n")
             sys.exit(0 if ok else 1)
         asyncio.run(_test())
+
+
+def cmd_resend(args):
+    """Resend provider utilities (test)."""
+    from sellbird.config import load_config, load_env
+
+    async def _test():
+        from sellbird.integrations.resend_mail import ResendProvider
+        provider = ResendProvider(load_config(), load_env())
+        ok, detail = await provider.test_connection()
+        print(f"\n  {'✓' if ok else '✗'} {detail}\n")
+        sys.exit(0 if ok else 1)
+    asyncio.run(_test())
 
 
 def cmd_outbox(args):
@@ -1358,7 +1381,7 @@ def main():
         help="Max pages to crawl (default: 100)",
     )
     sub.add_argument(
-        "--provider", choices=["claude", "codex"], default=None,
+        "--provider", choices=["claude", "codex", "opencode"], default=None,
         help="Subscription to think with (default: the one in your config, else claude)",
     )
     sub.add_argument("--model", default=None, help="Model for this provider (default: provider default)")
@@ -1419,6 +1442,11 @@ def main():
     sub.add_argument("microsoft_action", choices=["auth", "test"],
                      help="auth: one-time sign-in; test: verify connection")
     sub.set_defaults(func=cmd_microsoft)
+
+    sub = subparsers.add_parser("resend", help="Resend provider utilities")
+    sub.add_argument("resend_action", choices=["test"], nargs="?", default="test",
+                     help="test: check the API key, the sending domain and IMAP")
+    sub.set_defaults(func=cmd_resend)
 
     # sellbird outbox
     sub = subparsers.add_parser("outbox", help="Review/approve queued emails")
@@ -1506,7 +1534,8 @@ def main():
     sub.set_defaults(func=cmd_precleared_key)
 
     # sellbird usage
-    sub = subparsers.add_parser("usage", help="Show brain usage and quota (Claude or Codex)")
+    sub = subparsers.add_parser("usage", help="Show brain usage and quota (Claude, Codex "
+                                               "or OpenCode)")
     sub.add_argument("--days", type=int, default=30, help="Breakdown window (default: 30)")
     sub.set_defaults(func=cmd_usage)
 
@@ -1514,7 +1543,8 @@ def main():
         "mcp", help="MCP server for your coding agent (launched by it, over stdio)")
     sub.add_argument("mcp_action", nargs="?", choices=["install", "uninstall"],
                      help="Add or remove the server in your coding agent's config")
-    sub.add_argument("client", nargs="?", choices=["claude", "claude-desktop", "codex"],
+    sub.add_argument("client", nargs="?",
+                     choices=["claude", "claude-desktop", "codex", "opencode"],
                      help="Which agent (default: Claude Code only; sellbird connect does all)")
     sub.add_argument("--print", dest="print_config", action="store_true",
                      help="Print the config to add by hand; change nothing")
@@ -1522,8 +1552,10 @@ def main():
     sub.set_defaults(func=cmd_mcp)
 
     sub = subparsers.add_parser(
-        "connect", help="Add Sellbird to Claude Code, Claude desktop and Codex in one step")
-    sub.add_argument("agent", nargs="?", choices=["claude", "claude-desktop", "codex"],
+        "connect", help="Add Sellbird to Claude Code, Claude desktop, Codex and OpenCode "
+                        "in one step")
+    sub.add_argument("agent", nargs="?",
+                     choices=["claude", "claude-desktop", "codex", "opencode"],
                      help="Just this one (default: every agent found here)")
     sub.add_argument("--remove", action="store_true", help="Take Sellbird out again")
     sub.add_argument("--yes", action="store_true", help="Apply without asking")

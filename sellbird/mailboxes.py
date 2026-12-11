@@ -413,7 +413,7 @@ def check_provider_allows_inboxes(config) -> None:
     name = "Instantly" if provider == "instantly" else (provider or "not set")
     raise ConnectRefused(
         f"Your sending provider is {name}. Instantly installs send through Instantly "
-        "only. Set channels.email.provider to gmail, microsoft or smtp before "
+        "only. Set channels.email.provider to gmail, microsoft, smtp or resend before "
         "connecting inboxes.")
 
 

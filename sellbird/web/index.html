@@ -490,7 +490,7 @@
   <div class="subhead">Sending</div>
   <div id="sending-mode-card"></div>
 
-  <div class="subhead">Email provider <span class="hint">Active: <b id="active-provider">…</b>. Set <code>channels.email.provider</code> in <code>sellbird.yaml</code> to gmail, microsoft, smtp or instantly</span></div>
+  <div class="subhead">Email provider <span class="hint">Active: <b id="active-provider">…</b>. Set <code>channels.email.provider</code> in <code>sellbird.yaml</code> to gmail, microsoft, smtp, resend or instantly</span></div>
   <div class="card">
     <div class="settings-row">
       <div>
@@ -540,6 +540,19 @@
           <label class="check-line"><input type="checkbox" id="imap-same-pass"> Use the SMTP password for IMAP</label>
         </details>
         <button class="btn btn-primary btn-sm" onclick="saveSmtp()">Save SMTP</button>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <div>
+        <h3>Resend <span id="resend-status" class="email-tag"></span></h3>
+        <p class="desc">Send through <a href="https://resend.com" target="_blank" rel="noopener noreferrer">Resend</a> for a domain you have verified there: add it at <a href="https://resend.com/domains" target="_blank" rel="noopener noreferrer">resend.com/domains</a> with Resend's SPF and DKIM records. From is your persona email. Resend has no mailbox, so replies are read over IMAP: fill the IMAP fields above. Set <code>channels.email.provider: resend</code>.</p>
+      </div>
+      <div class="fields">
+        <div class="form-group"><label class="form-label" for="resend-key">API key</label>
+          <div class="with-btn"><input type="password" class="form-input" id="resend-key" placeholder="re_..." autocomplete="off">
+            <button class="btn btn-secondary" onclick="toggleVisibility('resend-key')">Show</button></div></div>
+        <button class="btn btn-primary btn-sm" onclick="saveResend()">Save Resend</button>
       </div>
     </div>
 

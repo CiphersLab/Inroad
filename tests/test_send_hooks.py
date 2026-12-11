@@ -178,10 +178,12 @@ async def test_microsoft_refuses_custom_headers_rather_than_dropping_them():
     assert isinstance(result, SendResult) and not result.ok
 
 
-def test_gmail_and_smtp_carry_headers():
+def test_gmail_smtp_and_resend_carry_headers():
     from sellbird.integrations.gmail import GmailProvider
+    from sellbird.integrations.resend_mail import ResendProvider
     from sellbird.integrations.smtp_mail import SmtpImapProvider
-    assert GmailProvider.carries_headers and SmtpImapProvider.carries_headers
+    assert (GmailProvider.carries_headers and SmtpImapProvider.carries_headers
+            and ResendProvider.carries_headers)
 
 
 @pytest.mark.asyncio

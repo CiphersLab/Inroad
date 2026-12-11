@@ -41,6 +41,7 @@ The cards follow the [MCP Apps](https://github.com/modelcontextprotocol/ext-apps
 | Claude desktop | Checked: signed in, opened on the right page, link refused on reuse | Not checked yet |
 | Claude Code | Not applicable (no pane) | Cards render at full width. Clicks use the direct route in step 3; not yet confirmed in the app |
 | Codex | Checked | Checked: cards render and a click turns the open Sellbird tab |
+| OpenCode | Not applicable (no pane) | No MCP-Apps host: cards arrive as their text version, with a signed-in link |
 | ChatGPT desktop | Not checked | Not checked |
 
 The cards are also tested in a stand-in host that speaks the same protocol (`tests/test_card_host.py`): they render, follow light and dark, fit 320 pixels, and each click path above is covered.

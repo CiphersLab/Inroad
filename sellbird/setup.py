@@ -14,6 +14,7 @@ from pydantic import ValidationError
 from sellbird.brain import Brain
 from sellbird.config import COUNTRY_ALIASES, BrainConfig, normalize_prospect_country
 from sellbird.integrations.precleared import GET_KEY_URL, SENDER_COUNTRIES, create_free_key
+from sellbird.opencode import find_opencode
 from sellbird.state import StateManager
 
 logger = logging.getLogger("sellbird.setup")
@@ -186,10 +187,11 @@ async def _test_claude(brain: Brain) -> bool:
 def _ask_brain_config() -> BrainConfig:
     """Ask which subscription Sellbird thinks with. Claude is the default."""
     _print_sellbird("I think with an AI subscription you already pay for:")
-    print("    claude — your Claude plan, via Claude Code (default)")
-    print("    codex  — your ChatGPT plan, via the Codex CLI")
+    print("    claude   — your Claude plan, via Claude Code (default)")
+    print("    codex    — your ChatGPT plan, via the Codex CLI")
+    print("    opencode — whatever your OpenCode install is signed in to")
     while True:
-        provider = _ask("Which one? (claude/codex)", default="claude").lower()
+        provider = _ask("Which one? (claude/codex/opencode)", default="claude").lower()
         if provider == "codex":
             from sellbird.codex import CodexError, require_supported_platform
             try:
@@ -197,13 +199,16 @@ def _ask_brain_config() -> BrainConfig:
             except CodexError as e:
                 print(f"    ({e})")
                 continue
-        if provider in ("claude", "codex"):
+        if provider in ("claude", "codex", "opencode"):
             break
-        print("    (type claude or codex)")
+        print("    (type claude, codex or opencode)")
     if provider == "codex":
         from sellbird.codex import SUGGESTED_MODEL
         print(f"    {SUGGESTED_MODEL} is the Codex model Sellbird has verified as text-only")
         print("    (no code-execution tools). Press Enter to use it, or type another.")
+    elif provider == "opencode":
+        print("    Leave blank to use the model OpenCode picks, or type provider/model")
+        print("    (for example anthropic/claude-sonnet-5-5).")
     while True:
         if provider == "codex":
             model = _ask("Model", default=SUGGESTED_MODEL, required=False)
@@ -298,6 +303,8 @@ class SetupWizard:
         self.brain_config = _ask_brain_config()
         if self.brain_config.provider == "codex":
             await self._check_codex()
+        elif self.brain_config.provider == "opencode":
+            await self._check_opencode()
         else:
             await self._check_claude()
 
@@ -379,6 +386,52 @@ class SetupWizard:
                 raise SystemExit(1)
         self._check_python_packages()
 
+    async def _check_opencode(self):
+        from sellbird.opencode import OpenCodeError, check_cli_version, find_opencode
+
+        print("\n  Checking OpenCode CLI...", end=" ")
+        if find_opencode():
+            print("✓ Found")
+        else:
+            print("✗ Not found")
+            _print_sellbird("I need the OpenCode CLI to think through it:")
+            print("         https://opencode.ai/docs")
+            print("\n         Then sign in to a provider with 'opencode auth login',")
+            print("         and re-run this setup.")
+            raise SystemExit(1)
+
+        print("  Checking OpenCode CLI version...", end=" ")
+        try:
+            print(f"✓ {check_cli_version()}")
+        except OpenCodeError as e:
+            print("✗ Not supported")
+            _print_sellbird(str(e))
+            raise SystemExit(1)
+
+        # The preflight proves isolation and the endpoint without a model call.
+        print("  Checking OpenCode (isolated, no tools)...", end=" ", flush=True)
+        state = StateManager()
+        await state.init_db()
+        brain = Brain(state, self.brain_config)
+        problem = await brain.preflight()
+        if problem:
+            print("✗ Failed")
+            _print_sellbird(problem)
+            if not _ask_yes_no("Continue anyway?", default=False):
+                raise SystemExit(1)
+        else:
+            print("✓ Isolated")
+            print("  Testing OpenCode with one tiny prompt...", end=" ", flush=True)
+            if await _test_claude(brain):
+                print("✓ Working")
+            else:
+                print("✗ Failed")
+                _print_sellbird("OpenCode is set up but the test call failed. Check the")
+                _print_sellbird("provider and model OpenCode is signed in to.")
+                if not _ask_yes_no("Continue anyway?", default=False):
+                    raise SystemExit(1)
+        self._check_python_packages()
+
     def _check_python_packages(self):
         # Check Python packages
         print("  Checking Python dependencies...", end=" ")
@@ -399,9 +452,12 @@ class SetupWizard:
         _print_sellbird("Prerequisites look good. Let's keep going.")
 
     async def _setup_email_platform(self):
-        """Configure Instantly API."""
+        """Configure Instantly API, and point native mailboxes at .env."""
         _print_sellbird("I need a cold email platform to send campaigns through.")
         _print_sellbird("Right now I support Instantly (recommended) and Woodpecker.")
+        _print_sellbird("Sending from your own mailbox works too: set channels.email.provider")
+        _print_sellbird("to gmail, microsoft, smtp or resend in sellbird.yaml and fill in")
+        _print_sellbird("the matching keys in .env (see .env.example).")
 
         has_instantly = _ask_yes_no("Do you have an Instantly account?")
 
@@ -729,7 +785,7 @@ class SetupWizard:
             _print_sellbird("email is allowed turns on who the recipient is (a company or a")
             _print_sellbird("sole trader), and Precleared looks each one up on Companies House.")
         print("\n  Anything that isn't a clear yes waits in the Outbox with the reason.")
-        print("  It checks mail sent through Gmail, Microsoft 365 or SMTP, not Instantly.")
+        print("  It checks mail sent through Gmail, Microsoft 365, SMTP or Resend, not Instantly.")
         print("  Precleared receives each new recipient's address, your country, how")
         print("  the address was found, your product description and the recipient's")
         print("  country when the company's location makes it certain, else your")
@@ -926,10 +982,13 @@ class SetupWizard:
 """)
 
         # Show what's configured
+        provider = self.brain_config.provider
+        brain_label, brain_fn = {
+            "codex": ("Codex CLI (ChatGPT plan)", _check_codex_cli),
+            "opencode": ("OpenCode CLI", lambda: bool(find_opencode())),
+        }.get(provider, ("Claude Code CLI", _check_claude_cli))
         checks = {
-            ("Codex CLI (ChatGPT plan)" if self.brain_config.provider == "codex"
-             else "Claude Code CLI"): (_check_codex_cli() if self.brain_config.provider == "codex"
-                                      else _check_claude_cli()),
+            brain_label: brain_fn(),
             "Instantly API": bool(self.env_vars.get("INSTANTLY_API_KEY")),
             "LinkedIn": bool(self.env_vars.get("LINKEDIN_EMAIL")),
             "Cloudflare Crawl": bool(self.env_vars.get("CLOUDFLARE_ACCOUNT_ID")),

@@ -11,7 +11,7 @@ You run Sellbird on your own computer. It has no public address and it is not al
 
 ## Three ways a lead arrives
 
-**1. Form emails.** Every form tool can email you each submission. Send those emails to an inbox Sellbird reads (Gmail, Microsoft 365 or SMTP), or forward them there, and each one becomes a lead on the next cycle.
+**1. Form emails.** Every form tool can email you each submission. Send those emails to an inbox Sellbird reads (Gmail, Microsoft 365, SMTP or Resend's IMAP mailbox), or forward them there, and each one becomes a lead on the next cycle.
 
 Sellbird treats an email as a form notification when:
 

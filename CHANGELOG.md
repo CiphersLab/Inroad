@@ -9,6 +9,36 @@ minor versions can still change behaviour.
 
 ### Added
 
+- **Resend is a sending provider.** `channels.email.provider: resend` sends each
+  email through Resend's API for a domain you have verified there, with the
+  threading and `List-Unsubscribe` headers Sellbird needs and the optional logo
+  signature as an inline attachment. Resend has no mailbox, so replies are read
+  over IMAP from the address that receives them; without those settings the
+  Handler holds sending rather than reporting silence. A rate limit is waited
+  out and retried, a 4xx is a definite refusal, and a 5xx or dropped connection
+  is marked "may have been sent" and never retried.
+
+- **OpenCode can be the brain too.** `brain.provider: opencode` sends one
+  stateless generation per call through a private `opencode serve` on a loopback,
+  ephemeral port: a temporary config folder (one empty `opencode.json`), an empty
+  working directory, a temporary database, and the operator's credentials read
+  but never written. The prompt travels in the request body, the endpoint is
+  text-in/text-out with no agent and no tools, and before anything is sent
+  Sellbird proves the CLI major version, the endpoint's presence in the server's
+  OpenAPI document, and an effective config with no MCP servers, plugins or
+  instructions. Model references are `provider/model` with an optional
+  `#variant`. OpenCode reports no subscription windows, so the budget falls back
+  to Sellbird's daily call limit.
+
+- **OpenCode is a supported agent app.** `sellbird connect` (and `sellbird mcp
+  install opencode`) registers the MCP server in OpenCode's config, writing the
+  V2 shape (`mcp.servers.<name>`) or the V1 one (`mcp.<name>`) to match what the
+  file already uses, then the installed CLI's major version. The file is JSONC,
+  so it is edited by splicing text around our one entry: comments, trailing
+  commas, indentation and line endings survive, and a file that can't be parsed
+  is left alone. `AGENTS.md` gives OpenCode the same setup wizard `CLAUDE.md`
+  gives Claude Code.
+
 - **OpenStreetMap finds restaurants and cafes.** The free source had no
   food-and-drink categories, so an ICP of restaurants or cafes stopped with
   "OpenStreetMap has no category". `restaurant`, `cafe` and `coffee` now map

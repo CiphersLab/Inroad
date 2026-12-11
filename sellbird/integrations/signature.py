@@ -1,7 +1,7 @@
 """A logo under every email the native providers send.
 
 Off by default: email goes out as plain text. With
-``channels.email.signature.logo`` set, Gmail, Microsoft 365 and SMTP send
+``channels.email.signature.logo`` set, Gmail, Microsoft 365, SMTP and Resend send
 each email as HTML, with the logo embedded in the message itself (an inline
 ``cid:`` image), so it shows without the recipient allowing remote images.
 Gmail and SMTP also carry the same plain text as the HTML's alternative.

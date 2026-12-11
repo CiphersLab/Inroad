@@ -1,7 +1,7 @@
 """Mail provider abstraction — Sellbird owns its sending, Instantly optional.
 
 A MailProvider gives Sellbird full inbox control: send, read replies,
-thread. Two native providers ship:
+thread. Native providers:
 
 - ``gmail``  — a Google Workspace / Gmail mailbox via the Gmail REST API
   (recommended: a real mailbox on a dedicated secondary domain is the
@@ -10,6 +10,8 @@ thread. Two native providers ship:
   (OAuth; Exchange Online no longer accepts passwords over IMAP).
 - ``smtp``   — any mailbox that speaks SMTP + IMAP (AgentMail, Fastmail,
   a Workspace app-mailbox, self-hosted). Configuration via .env.
+- ``resend`` — sending through Resend's API for a verified domain, replies
+  read over IMAP from the mailbox that receives them. Configuration via .env.
 
 ``instantly`` remains supported through the legacy Sender/Handler path —
 it isn't a MailProvider because Instantly owns sequencing/sending itself.
@@ -24,7 +26,7 @@ from typing import Protocol
 
 logger = logging.getLogger("sellbird.mail")
 
-NATIVE_PROVIDERS = ("gmail", "smtp", "microsoft")
+NATIVE_PROVIDERS = ("gmail", "smtp", "microsoft", "resend")
 
 
 @dataclass
@@ -233,4 +235,7 @@ def get_mail_provider(config, env) -> MailProvider | None:
     if provider == "microsoft":
         from sellbird.integrations.microsoft import MicrosoftProvider
         return MicrosoftProvider(config, env)
+    if provider == "resend":
+        from sellbird.integrations.resend_mail import ResendProvider
+        return ResendProvider(config, env)
     return None

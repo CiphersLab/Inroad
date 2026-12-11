@@ -217,7 +217,7 @@ class SignatureConfig(BaseModel):
     """A logo under every email (see sellbird/integrations/signature.py).
 
     Empty ``logo``: no signature, and email goes out as plain text, as
-    before. Gmail, Microsoft and SMTP only.
+    before. Gmail, Microsoft, SMTP and Resend only.
     """
 
     logo: str = ""            # PNG, JPEG or GIF; relative to the project folder, or absolute
@@ -257,8 +257,9 @@ class SignatureConfig(BaseModel):
 class EmailChannelConfig(BaseModel):
     enabled: bool = True
     # "instantly" (legacy), "gmail" (Gmail/Workspace via API — recommended),
-    # "microsoft" (Microsoft 365 / Outlook via Graph), or "smtp" (any
-    # SMTP+IMAP mailbox: AgentMail, Fastmail, ...)
+    # "microsoft" (Microsoft 365 / Outlook via Graph), "smtp" (any SMTP+IMAP
+    # mailbox: AgentMail, Fastmail, ...), or "resend" (sending through Resend's
+    # API; replies read over IMAP).
     provider: str = "instantly"
     max_daily_sends: int = 50
     # Each extra sending inbox's daily cold-email cap (sellbird inboxes),
@@ -360,7 +361,7 @@ def sending_notice(config) -> str:
         "Instantly sending is held: channels.email.require_approval is true, and "
         "Instantly has no approval queue. Campaigns stay as drafts and replies go to "
         "a human (dashboard Activity tab). Set require_approval: false to let Instantly "
-        "send automatically, or switch to gmail, microsoft or smtp to approve each email."
+        "send automatically, or switch to gmail, microsoft, smtp or resend to approve each email."
     )
 
 
@@ -696,21 +697,24 @@ class UsageConfig(BaseModel):
         return v
 
 
-BRAIN_PROVIDERS = ("claude", "codex")
+BRAIN_PROVIDERS = ("claude", "codex", "opencode")
 CODEX_REASONING_EFFORTS = ("minimal", "low", "medium", "high", "xhigh")
 
 # Model names are passed to a CLI, so they must look like a model name and
-# never like a flag ("-x") or anything a shell would treat specially.
-_MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,127}$")
+# never like a flag ("-x") or anything a shell would treat specially. OpenCode
+# model references add a slash and an optional "#variant" (provider/model#high).
+_MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/\[\]#-]{0,127}$")
 
 
 class BrainConfig(BaseModel):
     """Which subscription Sellbird thinks with.
 
     ``claude`` (default) runs Claude Code headless on your Claude plan.
-    ``codex`` runs Codex on your ChatGPT plan. There is never an automatic
-    fallback between them, and an explicit ``model`` only affects Sellbird —
-    your own Claude Code / Codex settings are never read or changed.
+    ``codex`` runs Codex on your ChatGPT plan. ``opencode`` sends one stateless
+    generation through your own OpenCode install, on whichever provider that is
+    signed into. There is never an automatic fallback between them, and an
+    explicit ``model`` only affects Sellbird — your own Claude Code, Codex or
+    OpenCode settings are never read or changed.
     """
 
     provider: str = "claude"
@@ -938,9 +942,10 @@ class EnvConfig(BaseModel):
     tinyfish_api_key: str = ""
     reoon_api_key: str = ""
     zerobounce_api_key: str = ""
-    # Native mail providers (channels.email.provider: gmail | smtp)
+    # Native mail providers (channels.email.provider: gmail | smtp | resend)
     gmail_client_id: str = ""
     gmail_client_secret: str = ""
+    resend_api_key: str = ""
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_username: str = ""
@@ -1086,6 +1091,7 @@ def load_env() -> EnvConfig:
         zerobounce_api_key=os.getenv("ZEROBOUNCE_API_KEY", "").strip(),
         gmail_client_id=os.getenv("GMAIL_CLIENT_ID", "").strip(),
         gmail_client_secret=os.getenv("GMAIL_CLIENT_SECRET", "").strip(),
+        resend_api_key=os.getenv("RESEND_API_KEY", "").strip(),
         smtp_host=os.getenv("SMTP_HOST", "").strip(),
         smtp_port=int(os.getenv("SMTP_PORT", "587").strip() or 587),
         smtp_username=os.getenv("SMTP_USERNAME", "").strip(),
