@@ -1,4 +1,4 @@
-"""`sellbird mcp install opencode` and `sellbird connect opencode`.
+"""`inroad mcp install opencode` and `inroad connect opencode`.
 
 OpenCode keeps MCP servers in a JSONC file: V2 nests them under
 "mcp.servers", V1 kept them straight under "mcp". Every test points
@@ -11,8 +11,8 @@ from datetime import datetime
 
 import pytest
 
-from sellbird import connect
-from sellbird import mcp_install as mi
+from inroad import connect
+from inroad import mcp_install as mi
 
 NOW = datetime(2026, 12, 11, 9, 0, 0)
 
@@ -64,7 +64,7 @@ def parse(path):
 
 
 def backups(folder):
-    return sorted(p.name for p in folder.iterdir() if ".sellbird-backup-" in p.name)
+    return sorted(p.name for p in folder.iterdir() if ".inroad-backup-" in p.name)
 
 
 def plan(tmp_path, *, install=True, which=lambda n: "/bin/opencode", runner=None,
@@ -81,11 +81,11 @@ def test_v2_file_is_created_in_a_new_folder(tmp_path):
     assert change.action == "add"
     assert change.schema == "v2"
     assert change.path == cfg(tmp_path)
-    assert "+" in change.preview and "sellbird" in change.preview
+    assert "+" in change.preview and "inroad" in change.preview
 
     message = mi.apply_change(change, now=NOW)
-    assert message == f"Added Sellbird to OpenCode. {mi.RESTART_OPENCODE}"
-    assert parse(cfg(tmp_path)) == {"mcp": {"servers": {"sellbird": mi.opencode_entry("v2")}}}
+    assert message == f"Added Inroad to OpenCode. {mi.RESTART_OPENCODE}"
+    assert parse(cfg(tmp_path)) == {"mcp": {"servers": {"inroad": mi.opencode_entry("v2")}}}
     assert backups(tmp_path / "opencode") == []
     # Second time: nothing to do, nothing asked.
     assert plan(tmp_path).action == "none"
@@ -101,8 +101,8 @@ def test_v2_keeps_other_servers_and_settings(tmp_path):
     got = parse(path)
     assert got["model"] == "anthropic/claude-sonnet-5-5"
     assert got["mcp"]["servers"]["other"] == {"type": "local", "command": ["node", "x.js"]}
-    assert got["mcp"]["servers"]["sellbird"] == mi.opencode_entry("v2")
-    assert backups(path.parent) == ["opencode.json.sellbird-backup-20261211090000"]
+    assert got["mcp"]["servers"]["inroad"] == mi.opencode_entry("v2")
+    assert backups(path.parent) == ["opencode.json.inroad-backup-20261211090000"]
 
 
 def test_mcp_without_servers_gets_servers(tmp_path):
@@ -110,7 +110,7 @@ def test_mcp_without_servers_gets_servers(tmp_path):
     mi.apply_change(plan(tmp_path), now=NOW)
     got = parse(path)
     assert got["mcp"]["timeout"] == {"startup": 45000}
-    assert got["mcp"]["servers"]["sellbird"] == mi.opencode_entry("v2")
+    assert got["mcp"]["servers"]["inroad"] == mi.opencode_entry("v2")
 
 
 def test_jsonc_comments_and_trailing_commas_are_kept(tmp_path):
@@ -134,7 +134,7 @@ def test_jsonc_comments_and_trailing_commas_are_kept(tmp_path):
     assert '"command": ["node", "x.js"],' in got          # untouched, comma kept
     doc = parse(path)
     assert doc["mcp"]["servers"]["other"]["command"] == ["node", "x.js"]
-    assert doc["mcp"]["servers"]["sellbird"] == mi.opencode_entry("v2")
+    assert doc["mcp"]["servers"]["inroad"] == mi.opencode_entry("v2")
 
     # And out again, byte for byte apart from the removed member.
     mi.apply_change(plan(tmp_path, install=False), now=NOW)
@@ -146,7 +146,7 @@ def test_four_space_indentation_is_followed(tmp_path):
     write(tmp_path, '{\n    "mcp": {\n        "servers": {\n        }\n    }\n}\n')
     mi.apply_change(plan(tmp_path), now=NOW)
     lines = read(cfg(tmp_path)).splitlines()
-    assert '            "sellbird": {' in lines
+    assert '            "inroad": {' in lines
 
 
 def test_crlf_and_byte_order_mark_are_preserved(tmp_path):
@@ -155,7 +155,7 @@ def test_crlf_and_byte_order_mark_are_preserved(tmp_path):
     data = path.read_bytes()
     assert data.startswith(b"\xef\xbb\xbf")
     assert b"\n" not in data.replace(b"\r\n", b"")
-    assert parse(path)["mcp"]["servers"]["sellbird"] == mi.opencode_entry("v2")
+    assert parse(path)["mcp"]["servers"]["inroad"] == mi.opencode_entry("v2")
 
 
 # ── V1: mcp.<name> ──
@@ -164,10 +164,10 @@ V1_TEXT = (
     '{\n'
     '  "mcp": {\n'
     '    "other": { "type": "local", "command": ["node", "x.js"] },\n'
-    '    "sellbird": {\n'
+    '    "inroad": {\n'
     '      "type": "local",\n'
-    '      "command": ["/old/python", "-m", "sellbird", "mcp"],\n'
-    '      "environment": {"SELLBIRD_HOME": "/old"},\n'
+    '      "command": ["/old/python", "-m", "inroad", "mcp"],\n'
+    '      "environment": {"INROAD_HOME": "/old"},\n'
     '      "enabled": true\n'
     '    }\n'
     '  }\n'
@@ -185,7 +185,7 @@ def test_v1_shape_is_detected_from_the_file(tmp_path):
     mi.apply_change(change, now=NOW)
     got = parse(path)
     assert got["mcp"]["other"]["command"] == ["node", "x.js"]
-    assert got["mcp"]["sellbird"] == mi.opencode_entry("v1")
+    assert got["mcp"]["inroad"] == mi.opencode_entry("v1")
     assert "servers" not in got["mcp"]
     assert plan(tmp_path, install=False).action == "remove"
 
@@ -196,8 +196,8 @@ def test_v1_new_entry_is_created_for_an_old_cli(tmp_path):
     assert change.schema == "v1"
     mi.apply_change(change, now=NOW)
     got = parse(cfg(tmp_path))
-    assert got["mcp"]["sellbird"] == mi.opencode_entry("v1")
-    assert got["mcp"]["sellbird"]["enabled"] is True
+    assert got["mcp"]["inroad"] == mi.opencode_entry("v1")
+    assert got["mcp"]["inroad"]["enabled"] is True
 
 
 def test_schema_comes_from_the_cli_version_when_the_file_is_silent(tmp_path):
@@ -223,8 +223,8 @@ def test_config_folder_alone_counts_as_installed(tmp_path):
 
 def test_foreign_entry_is_refused_in_both_shapes(tmp_path):
     foreign = {"type": "remote", "url": "https://app.example.com/mcp"}
-    for text in (json.dumps({"mcp": {"servers": {"sellbird": foreign}}}),
-                 json.dumps({"mcp": {"sellbird": foreign}})):
+    for text in (json.dumps({"mcp": {"servers": {"inroad": foreign}}}),
+                 json.dumps({"mcp": {"inroad": foreign}})):
         path = write(tmp_path, text)
         before = path.read_bytes()
         for change in (plan(tmp_path), plan(tmp_path, install=False)):
@@ -245,8 +245,8 @@ def test_invalid_json_is_left_alone(tmp_path):
 
 
 def test_duplicate_keys_are_refused(tmp_path):
-    path = write(tmp_path, '{"mcp": {"sellbird": {"command": "a"}, '
-                            '"sellbird": {"command": "b"}}}')
+    path = write(tmp_path, '{"mcp": {"inroad": {"command": "a"}, '
+                            '"inroad": {"command": "b"}}}')
     before = path.read_bytes()
     with pytest.raises(mi.InstallError):
         mi._opencode_new_text("remove", read(path), "v1")
@@ -255,7 +255,7 @@ def test_duplicate_keys_are_refused(tmp_path):
 
 def test_a_non_object_mcp_or_servers_is_refused(tmp_path):
     for text in ('{"mcp": "nope"}', '{"mcp": {"servers": "nope"}}',
-                 '{"mcp": {"servers": {"sellbird": "nope"}}}'):
+                 '{"mcp": {"servers": {"inroad": "nope"}}}'):
         path = write(tmp_path, text)
         before = path.read_bytes()
         change = plan(tmp_path)
@@ -300,16 +300,16 @@ def test_jsonc_file_name_is_used_when_that_is_what_exists(tmp_path):
     change = plan(tmp_path)
     assert change.path == path
     mi.apply_change(change, now=NOW)
-    assert parse(path)["mcp"]["servers"]["sellbird"] == mi.opencode_entry("v2")
+    assert parse(path)["mcp"]["servers"]["inroad"] == mi.opencode_entry("v2")
 
 
 def test_is_ours_and_same():
-    assert mi._is_ours_opencode({"command": ["/x/python", "-P", "-m", "sellbird", "mcp"]})
-    assert mi._is_ours_opencode({"command": ["/x/python", "-m", "sellbird", "mcp"]})
-    assert mi._is_ours_opencode({"command": ["/x/bin/sellbird", "mcp"]})
-    assert mi._is_ours_opencode({"command": ["C:\\x\\sellbird.exe", "mcp"]})
-    assert not mi._is_ours_opencode({"command": ["npx", "sellbird"]})
-    assert not mi._is_ours_opencode({"command": "/x/sellbird mcp"})
+    assert mi._is_ours_opencode({"command": ["/x/python", "-P", "-m", "inroad", "mcp"]})
+    assert mi._is_ours_opencode({"command": ["/x/python", "-m", "inroad", "mcp"]})
+    assert mi._is_ours_opencode({"command": ["/x/bin/inroad", "mcp"]})
+    assert mi._is_ours_opencode({"command": ["C:\\x\\inroad.exe", "mcp"]})
+    assert not mi._is_ours_opencode({"command": ["npx", "inroad"]})
+    assert not mi._is_ours_opencode({"command": "/x/inroad mcp"})
     assert not mi._is_ours_opencode("nope")
     assert mi._same_opencode({**mi.opencode_entry("v2"), "enabled": False}, "v2")
     assert not mi._same_opencode({**mi.opencode_entry("v2"), "command": ["x"]}, "v2")
@@ -317,8 +317,8 @@ def test_is_ours_and_same():
 
 def test_entry_holds_no_token_and_names_the_home():
     entry = mi.opencode_entry("v2")
-    assert entry["command"][-3:] == ["-m", "sellbird", "mcp"]
-    assert entry["environment"] == {"SELLBIRD_HOME": str(mi.PROJECT_ROOT)}
+    assert entry["command"][-3:] == ["-m", "inroad", "mcp"]
+    assert entry["environment"] == {"INROAD_HOME": str(mi.PROJECT_ROOT)}
     assert "token" not in json.dumps(entry).lower()
 
 
@@ -327,7 +327,7 @@ def test_print_config_carries_the_opencode_snippet():
     assert '"servers"' in mi.print_config()
 
 
-# ── The command and sellbird connect ──
+# ── The command and inroad connect ──
 
 def test_cli_installs_opencode(tmp_path):
     lines = []
@@ -336,8 +336,8 @@ def test_cli_installs_opencode(tmp_path):
                           runner=FakeRunner(), isatty=lambda: False, out=lines.append,
                           now=NOW)
     assert code == 0
-    assert "Added Sellbird to OpenCode." in "\n".join(lines)
-    assert parse(cfg(tmp_path))["mcp"]["servers"]["sellbird"] == mi.opencode_entry("v2")
+    assert "Added Inroad to OpenCode." in "\n".join(lines)
+    assert parse(cfg(tmp_path))["mcp"]["servers"]["inroad"] == mi.opencode_entry("v2")
 
 
 def test_connect_detects_and_adds_opencode(tmp_path):
@@ -351,8 +351,8 @@ def test_connect_detects_and_adds_opencode(tmp_path):
                                runner=FakeRunner(), platform="darwin", isatty=lambda: True,
                                ask=lambda q: "y", out=lines.append, now=NOW)
     assert code == 0
-    assert "Connect Sellbird to: OpenCode" in "\n".join(lines)
-    assert parse(cfg(tmp_path))["mcp"]["servers"]["sellbird"] == mi.opencode_entry("v2")
+    assert "Connect Inroad to: OpenCode" in "\n".join(lines)
+    assert parse(cfg(tmp_path))["mcp"]["servers"]["inroad"] == mi.opencode_entry("v2")
     # And the dashboard row.
     rows = connect.agent_states(home=tmp_path, env=env(tmp_path),
                                 which=lambda n: "/bin/opencode" if n == "opencode" else None,
@@ -364,7 +364,7 @@ def test_connect_detects_and_adds_opencode(tmp_path):
 def test_connect_remove_takes_only_ours(tmp_path):
     write(tmp_path, json.dumps({"mcp": {"servers": {
         "other": {"type": "local", "command": ["node", "x.js"]},
-        "sellbird": mi.opencode_entry("v2")}}}, indent=2))
+        "inroad": mi.opencode_entry("v2")}}}, indent=2))
     lines = []
     code = connect.run_command("opencode", remove=True, yes=True, home=tmp_path,
                                env=env(tmp_path), which=lambda n: "/bin/opencode",

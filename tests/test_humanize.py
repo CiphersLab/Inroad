@@ -2,8 +2,8 @@
 
 import pytest
 
-from sellbird.config import SellbirdConfig
-from sellbird.humanize import humanize, humanizer_enabled, load_skill
+from inroad.config import InroadConfig
+from inroad.humanize import humanize, humanizer_enabled, load_skill
 
 
 class FakeBrain:
@@ -87,7 +87,7 @@ async def test_reply_without_subject(skill):
 
 @pytest.mark.asyncio
 async def test_installed_skill_alone_does_not_turn_it_on(skill):
-    # Installing the skill for Claude Code must not change what Sellbird sends.
+    # Installing the skill for Claude Code must not change what Inroad sends.
     brain = FakeBrain({"subject": "after five", "body": "Hi {{first_name}}, who picks up?"})
     assert await humanize(brain, [DRAFT], "writer", path=skill) == [DRAFT]
     assert brain.prompts == []
@@ -108,7 +108,7 @@ def _config(**extra):
             "titles": ["CEO"], "geography": ["US"],
         },
     }
-    return SellbirdConfig(**{**base, **extra})
+    return InroadConfig(**{**base, **extra})
 
 
 def test_humanizer_is_off_by_default():

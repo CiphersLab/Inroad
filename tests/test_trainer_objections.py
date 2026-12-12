@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from sellbird.trainer import Trainer
+from inroad.trainer import Trainer
 
 
 VALID = {

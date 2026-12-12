@@ -3,9 +3,9 @@
 **
 !Dockerfile
 !requirements.txt
-!sellbird.yaml
-!sellbird/
-!sellbird/**
+!inroad.yaml
+!inroad/
+!inroad/**
 !prompts/
 !prompts/**
 !skills/

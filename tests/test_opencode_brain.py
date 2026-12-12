@@ -13,11 +13,11 @@ from pathlib import Path
 import pytest
 import pytest_asyncio
 
-import sellbird.brain as brain_mod
-import sellbird.opencode as oc
-from sellbird.brain import Brain
-from sellbird.config import BrainConfig
-from sellbird.opencode import OpenCodeClient, OpenCodeError, OpenCodeResult
+import inroad.brain as brain_mod
+import inroad.opencode as oc
+from inroad.brain import Brain
+from inroad.config import BrainConfig
+from inroad.opencode import OpenCodeClient, OpenCodeError, OpenCodeResult
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -62,7 +62,7 @@ def fake_server():
         "requests": [],
         "generate_status": 200,
         "generate_error": {},
-        "text": "SELLBIRD_READY",
+        "text": "INROAD_READY",
         "served": 0,
     }
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
@@ -112,7 +112,7 @@ def client(fake_server, monkeypatch):
 def test_generation_returns_text_and_sends_the_prompt_in_the_body(client, fake_server):
     result = asyncio.run(client.run("hello prospect", timeout=10))
     assert isinstance(result, OpenCodeResult)
-    assert result.text == "SELLBIRD_READY"
+    assert result.text == "INROAD_READY"
     posts = [r for r in fake_server["requests"] if r[0] == "POST"]
     assert [p[1] for p in posts] == ["/api/experimental/generate"]
     body = json.loads(posts[0][3])
@@ -331,7 +331,7 @@ async def brain(monkeypatch):
 def test_brain_routes_to_opencode_and_records_usage(brain):
     brain.opencode = FakeClient([OpenCodeResult(text="hello", model="anthropic/x",
                                                 duration_ms=120)])
-    assert asyncio.run(brain.think("prompt", session_id="sellbird-writer")) == "hello"
+    assert asyncio.run(brain.think("prompt", session_id="inroad-writer")) == "hello"
     assert brain.state.calls == ["opencode"]
     [event] = brain.state.events
     assert event["provider"] == "opencode"

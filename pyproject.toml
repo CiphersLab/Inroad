@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sellbird"
+name = "inroad"
 version = "0.5.0"
-description = "Sellbird: the open-source outreach platform. Finds companies and the people who decide, writes personal cold email, sends it and handles replies."
+description = "Inroad: the open-source outreach platform. Finds companies and the people who decide, writes personal cold email, sends it and handles replies."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "AGPL-3.0-only"
@@ -29,7 +29,7 @@ dependencies = [
     "aiosmtplib>=5.1.3,<6",
     "aiosqlite>=0.19,<1",
     "keyring>=25,<26",
-    # The menu-bar app (sellbird tray): macOS and Windows only.
+    # The menu-bar app (inroad tray): macOS and Windows only.
     'pystray>=0.19.5,<0.20; sys_platform == "darwin" or sys_platform == "win32"',
     'Pillow>=10,<12; sys_platform == "darwin" or sys_platform == "win32"',
     "pydantic>=2.5,<3",
@@ -46,24 +46,25 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ethanplusai/sellbird"
-Issues = "https://github.com/ethanplusai/sellbird/issues"
-Changelog = "https://github.com/ethanplusai/sellbird/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/khanani92/inroad"
+Issues = "https://github.com/khanani92/inroad/issues"
+Changelog = "https://github.com/khanani92/inroad/blob/main/CHANGELOG.md"
 
 [project.scripts]
-sellbird = "sellbird.cli:main"
-# The old name, kept for a while so existing installs keep working (harvey/).
+inroad = "inroad.cli:main"
+# The old names, kept for a while so existing installs keep working.
+sellbird = "inroad.cli:legacy_main"
 harvey = "harvey.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["sellbird*", "harvey*"]
+include = ["inroad*", "harvey*", "sellbird*"]
 
 # The editable defaults an installed app seeds its home folder from
-# (sellbird/home.py). They land in <prefix>/share/sellbird.
+# (inroad/home.py). They land in <prefix>/share/inroad.
 [tool.setuptools]
-data-files = {"share/sellbird" = ["sellbird.yaml", ".env.example"], "share/sellbird/prompts" = ["prompts/*.md"], "share/sellbird/skills" = ["skills/*.md"]}
+data-files = {"share/inroad" = ["inroad.yaml", ".env.example"], "share/inroad/prompts" = ["prompts/*.md"], "share/inroad/skills" = ["skills/*.md"]}
 
 # The dashboard's HTML/CSS/JS are real files served from disk, and its fonts
 # are vendored so a local tool renders correctly with the network off.
 [tool.setuptools.package-data]
-sellbird = ["web/*", "web/fonts/*"]
+inroad = ["web/*", "web/fonts/*"]

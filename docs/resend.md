@@ -1,8 +1,8 @@
 # Resend
 
 Resend sends email for a domain you have verified with them, over one HTTPS
-call per message. Sellbird uses it as a native sending provider: your own
-mailbox is still what receives the replies, and Sellbird reads that mailbox
+call per message. Inroad uses it as a native sending provider: your own
+mailbox is still what receives the replies, and Inroad reads that mailbox
 over IMAP.
 
 ## Why use it
@@ -14,9 +14,9 @@ over IMAP.
 
 The trade-off is one more service and its DNS records, and one honest
 limitation: Resend reports bounces and complaints through webhooks, and
-Sellbird runs no public webhook endpoint. Bounce mail that lands in the IMAP
-inbox is what Sellbird reads. If you need Resend's webhook events, forward them
-somewhere Sellbird can read, or keep using Gmail/Microsoft/SMTP.
+Inroad runs no public webhook endpoint. Bounce mail that lands in the IMAP
+inbox is what Inroad reads. If you need Resend's webhook events, forward them
+somewhere Inroad can read, or keep using Gmail/Microsoft/SMTP.
 
 ## Set it up
 
@@ -25,7 +25,7 @@ somewhere Sellbird can read, or keep using Gmail/Microsoft/SMTP.
    The From address must be on this domain.
 2. **Create an API key** at [resend.com/api-keys](https://resend.com/api-keys)
    with Sending access.
-3. **Point Sellbird at Resend** in `sellbird.yaml` (or `sellbird.local.yaml`,
+3. **Point Inroad at Resend** in `inroad.yaml` (or `inroad.local.yaml`,
    which wins after training):
 
    ```yaml
@@ -51,13 +51,13 @@ somewhere Sellbird can read, or keep using Gmail/Microsoft/SMTP.
    IMAP is the same reader the SMTP provider uses; `IMAP_*` does not default to
    anything here, so all four values are needed. A Google Workspace mailbox
    needs an app password.
-5. **Check it**: `sellbird warmup` names the sending domain and checks its DNS.
-   `sellbird resend test` checks the API key, the domain's verification and the
+5. **Check it**: `inroad warmup` names the sending domain and checks its DNS.
+   `inroad resend test` checks the API key, the domain's verification and the
    IMAP login in one go. In the dashboard, Set up → Sending and keys has a
    Resend row for the key, and the Set up checklist shows whether the key and
    IMAP login are in place.
 
-## What Sellbird sends
+## What Inroad sends
 
 One plain-text email per send, with:
 
@@ -82,7 +82,7 @@ connection is marked "may have been sent" and never retried.
 - **Replies are read over IMAP**, not from Resend. Without the IMAP settings the
   Handler holds sending and Today says why, rather than reporting silence.
 - **Bounces** are only what arrives in that mailbox. Resend's bounce webhook is
-  not consumed by Sellbird.
+  not consumed by Inroad.
 - **Extra sending inboxes** work as they do with the other native providers:
   each one is connected with its own Google/Microsoft/SMTP login, and its
   messages still leave through that inbox's own provider. The main mailbox is

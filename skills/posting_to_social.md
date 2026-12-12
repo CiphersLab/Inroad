@@ -1,6 +1,6 @@
 # Posting to social
 
-How to use Sellbird's social playbooks. You draft, the user approves, and only then does anything get posted. Sellbird itself posts nothing and holds no social login.
+How to use Inroad's social playbooks. You draft, the user approves, and only then does anything get posted. Inroad itself posts nothing and holds no social login.
 
 ## The loop
 
@@ -15,11 +15,11 @@ How to use Sellbird's social playbooks. You draft, the user approves, and only t
 
 - **Never post anything that is not approved.** Not a "small fix", not a reply, not a repost. If the approved text needs a change, draft a new post.
 - **Post the exact text.** Same words, same line breaks. The approval is for those words.
-- **Only the user's own accounts.** Never create an account. Never ask for a social password. If the account is not connected to you, tell the user to post it themselves or connect it in your own settings, not in Sellbird.
+- **Only the user's own accounts.** Never create an account. Never ask for a social password. If the account is not connected to you, tell the user to post it themselves or connect it in your own settings, not in Inroad.
 - **No engagement on their behalf.** Do not like, follow, comment or message as the user unless they ask for that one action.
 - **Real things only.** Every playbook says what it needs from the user. If you do not have it, ask. Never invent a job, a customer, a quote, a number or an event.
 - **One voice.** Write the way the user writes. Read their approved posts and their emails first. No hashtag walls, no emoji they would not use, no "excited to announce".
-- **Platform limits.** X: 280 characters. Instagram: 2,200. Sellbird refuses a draft that is too long.
+- **Platform limits.** X: 280 characters. Instagram: 2,200. Inroad refuses a draft that is too long.
 
 ## Making a playbook
 

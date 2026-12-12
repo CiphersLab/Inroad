@@ -1,7 +1,7 @@
 """Opt-in: build the wheel from a copy of the sources, install it into an
 empty target, and use it with no working-tree imports.
 
-    SELLBIRD_PACKAGE_TESTS=1 pytest tests/test_packaging.py
+    INROAD_PACKAGE_TESTS=1 pytest tests/test_packaging.py
 
 Needs setuptools in the running environment (no network: the build runs
 without isolation). Covers the CLI entry point, the version preflight, a
@@ -22,8 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 FAKE = Path(__file__).with_name("fake_codex.py")
 
 pytestmark = pytest.mark.skipif(
-    os.environ.get("SELLBIRD_PACKAGE_TESTS") != "1" or sys.platform == "win32",
-    reason="set SELLBIRD_PACKAGE_TESTS=1 (needs setuptools); Codex runs on macOS/Linux only",
+    os.environ.get("INROAD_PACKAGE_TESTS") != "1" or sys.platform == "win32",
+    reason="set INROAD_PACKAGE_TESTS=1 (needs setuptools); Codex runs on macOS/Linux only",
 )
 
 CHECK = textwrap.dedent('''
@@ -35,16 +35,16 @@ CHECK = textwrap.dedent('''
     sys.meta_path[:] = [f for f in sys.meta_path
                         if "editable" not in type(f).__name__.lower()
                         and "editable" not in getattr(f, "__module__", "")]
-    import sellbird, sellbird.codex as hc
-    from sellbird.brain import Brain
-    from sellbird.config import BrainConfig
-    from sellbird.state import StateManager
-    assert os.path.realpath(sellbird.__file__).startswith(os.path.realpath(SITE)), sellbird.__file__
+    import inroad, inroad.codex as hc
+    from inroad.brain import Brain
+    from inroad.config import BrainConfig
+    from inroad.state import StateManager
+    assert os.path.realpath(inroad.__file__).startswith(os.path.realpath(SITE)), inroad.__file__
 
     def cli(*argv):
-        from sellbird.cli import main
+        from inroad.cli import main
         out = io.StringIO()
-        sys.argv = ["sellbird", *argv]
+        sys.argv = ["inroad", *argv]
         with contextlib.redirect_stdout(out):
             try:
                 main()
@@ -86,7 +86,7 @@ CHECK = textwrap.dedent('''
     assert hc.check_cli_version() == "0.159.3"
 
     async def main():
-        state = StateManager(os.path.join(WORK, "sellbird.db"))
+        state = StateManager(os.path.join(WORK, "inroad.db"))
         await state.init_db()
         brain = Brain(state, BrainConfig(provider="codex", model="gpt-5.5"))
         assert await brain.preflight() == ""
@@ -96,9 +96,9 @@ CHECK = textwrap.dedent('''
 
     asyncio.run(main())
     assert os.listdir(tempfile.tempdir) == []
-    import sellbird.dashboard as dash
-    from sellbird import claude_runtime  # noqa: F401
-    web = os.path.join(os.path.dirname(sellbird.__file__), "web")
+    import inroad.dashboard as dash
+    from inroad import claude_runtime  # noqa: F401
+    web = os.path.join(os.path.dirname(inroad.__file__), "web")
     assert os.path.exists(os.path.join(web, "app.js"))
     assert os.path.exists(os.path.join(web, "auth.js"))
     # The installed dashboard is locked: the token lives under WORK here.
@@ -123,9 +123,9 @@ def test_installed_wheel_runs_codex_without_the_checkout(tmp_path):
     src = tmp_path / "src"
     src.mkdir()
     # Everything pyproject names: the package and the defaults it ships.
-    for name in ("pyproject.toml", "README.md", "LICENSE", "sellbird.yaml", ".env.example"):
+    for name in ("pyproject.toml", "README.md", "LICENSE", "inroad.yaml", ".env.example"):
         shutil.copy(ROOT / name, src / name)
-    for folder in ("sellbird", "prompts", "skills"):
+    for folder in ("inroad", "prompts", "skills"):
         shutil.copytree(ROOT / folder, src / folder,
                         ignore=shutil.ignore_patterns("__pycache__"))
     dist, site, work = tmp_path / "dist", tmp_path / "site", tmp_path / "work"
@@ -133,13 +133,13 @@ def test_installed_wheel_runs_codex_without_the_checkout(tmp_path):
     subprocess.run([sys.executable, "-m", "pip", "wheel", "-q", "--no-deps",
                     "--no-build-isolation", "-w", str(dist), str(src)],
                    check=True, cwd=tmp_path, timeout=300)
-    wheel = next(dist.glob("sellbird-*.whl"))
+    wheel = next(dist.glob("inroad-*.whl"))
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps",
                     "--target", str(site), str(wheel)], check=True, timeout=300)
     script = tmp_path / "check.py"
     script.write_text(CHECK)
     # An installed package uses the per-user home folder; keep it in tmp_path.
-    env = {**os.environ, "SELLBIRD_HOME": str(work / "home")}
+    env = {**os.environ, "INROAD_HOME": str(work / "home")}
     out = subprocess.run([sys.executable, "-I", str(script), str(site), str(FAKE), str(work)],
                          cwd=work, capture_output=True, text=True, timeout=300, env=env)
     assert out.returncode == 0, out.stderr[-2000:]

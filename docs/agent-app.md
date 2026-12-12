@@ -1,12 +1,12 @@
-# Sellbird inside your agent app
+# Inroad inside your agent app
 
-Claude desktop, ChatGPT desktop and Codex each have a browser pane beside the chat. Your agent can open the whole Sellbird dashboard there, signed in, and show small cards in the chat as you talk.
+Claude desktop, ChatGPT desktop and Codex each have a browser pane beside the chat. Your agent can open the whole Inroad dashboard there, signed in, and show small cards in the chat as you talk.
 
-Both need the dashboard running (`sellbird dashboard`) and Sellbird connected to your agent (`sellbird connect`, see [configuration](configuration.md#your-coding-agent-mcp)).
+Both need the dashboard running (`inroad dashboard`) and Inroad connected to your agent (`inroad connect`, see [configuration](configuration.md#your-coding-agent-mcp)).
 
 ## The dashboard in the browser pane
 
-Ask your agent "Open Sellbird" or "Show me what is waiting for approval". It calls `dashboard_open` and opens the link in its browser pane.
+Ask your agent "Open Inroad" or "Show me what is waiting for approval". It calls `dashboard_open` and opens the link in its browser pane.
 
 - **The link carries a sign-in code, not your dashboard token.** It works once, within two minutes, and it sits after the `#`, so the browser never sends it to a server or a log. The page swaps it for a session of its own and takes it out of the address bar.
 - **A used or expired link does nothing.** The page stays locked and says to ask your agent for a new link.
@@ -27,12 +27,12 @@ Three tools answer with a card in hosts that support MCP Apps, and with the same
 
 A card shows and links. It never approves, sends, buys or resumes. A click on **Review** or **Open** goes to the item in the dashboard, where you decide:
 
-1. **A Sellbird tab is already open** (the pane, or your own browser): the card asks your agent's `dashboard_navigate` tool to turn that tab to the page. No link, no code, nothing posted in the chat.
+1. **A Inroad tab is already open** (the pane, or your own browser): the card asks your agent's `dashboard_navigate` tool to turn that tab to the page. No link, no code, nothing posted in the chat.
 2. **No tab is open:** the card asks the host to open a fresh one-use sign-in link (`dashboard_open`). Codex drops such links, so there the card says to ask the agent instead.
 3. **The host doesn't pass a card's tool calls on** (Claude Code today): the card posts the page name straight to the dashboard on this machine, with a short-lived pass that can only turn an open tab. The pass is made for each card, lasts 30 minutes, is never your dashboard token or the agent's key, and can't read, approve, send or sign anything in. This is the one network call a card makes, and only to `127.0.0.1` or `localhost` (declared in the card's `connectDomains`).
 4. If none of that reaches a tab, the card shows one quiet line saying what to ask your agent.
 
-The cards follow the [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) specification (2026-01-26): each card tool names a `ui://sellbird/...` resource in `_meta.ui.resourceUri`, and the resource is one HTML page (`sellbird/web/card.html`, type `text/html;profile=mcp-app`) with the Geist font inlined. A card fills the width the host gives it.
+The cards follow the [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) specification (2026-01-26): each card tool names a `ui://inroad/...` resource in `_meta.ui.resourceUri`, and the resource is one HTML page (`inroad/web/card.html`, type `text/html;profile=mcp-app`) with the Geist font inlined. A card fills the width the host gives it.
 
 ## Which hosts are checked
 
@@ -40,7 +40,7 @@ The cards follow the [MCP Apps](https://github.com/modelcontextprotocol/ext-apps
 |---|---|---|
 | Claude desktop | Checked: signed in, opened on the right page, link refused on reuse | Not checked yet |
 | Claude Code | Not applicable (no pane) | Cards render at full width. Clicks use the direct route in step 3; not yet confirmed in the app |
-| Codex | Checked | Checked: cards render and a click turns the open Sellbird tab |
+| Codex | Checked | Checked: cards render and a click turns the open Inroad tab |
 | OpenCode | Not applicable (no pane) | No MCP-Apps host: cards arrive as their text version, with a signed-in link |
 | ChatGPT desktop | Not checked | Not checked |
 

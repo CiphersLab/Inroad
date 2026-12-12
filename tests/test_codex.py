@@ -18,9 +18,9 @@ from pathlib import Path
 
 import pytest
 
-import sellbird.codex as hc
+import inroad.codex as hc
 
-# The Codex provider supports macOS and Linux only (see sellbird.codex).
+# The Codex provider supports macOS and Linux only (see inroad.codex).
 pytestmark = pytest.mark.skipif(sys.platform == "win32",
                                 reason="the Codex provider isn't supported on Windows")
 
@@ -57,7 +57,7 @@ def _write_login(home: Path, expires_in: float = 86400, refreshed_ago: float = 3
 @pytest.fixture(autouse=True)
 def private_tempdir(monkeypatch, tmp_path):
     """Runtimes go under this test's own temp dir, so leftover checks can't
-    race other Sellbird processes sharing the system temp folder."""
+    race other Inroad processes sharing the system temp folder."""
     runtimes = tmp_path / "runtimes"
     runtimes.mkdir()
     monkeypatch.setattr(tempfile, "tempdir", str(runtimes))

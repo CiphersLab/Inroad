@@ -12,11 +12,11 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from sellbird.config import SignatureConfig
-from sellbird.integrations import resend_mail
-from sellbird.integrations.mail_provider import get_mail_provider
-from sellbird.integrations.smtp_mail import ImapReadError
-from sellbird.integrations.resend_mail import ResendProvider
+from inroad.config import SignatureConfig
+from inroad.integrations import resend_mail
+from inroad.integrations.mail_provider import get_mail_provider
+from inroad.integrations.smtp_mail import ImapReadError
+from inroad.integrations.resend_mail import ResendProvider
 
 
 def png(width=2, height=1) -> bytes:
@@ -98,7 +98,7 @@ def test_send_posts_the_email_and_reads_back_the_message_id():
     assert "Message-ID" not in body.get("headers", {})
     post = [r for r in fake.requests if r.method == "POST"][0]
     assert post.headers["Authorization"] == "Bearer re_test"
-    assert post.headers["User-Agent"].startswith("Sellbird/")
+    assert post.headers["User-Agent"].startswith("Inroad/")
 
 
 def test_reply_headers_travel_as_custom_headers():
@@ -253,17 +253,17 @@ def test_resend_is_a_native_provider():
 
 
 def test_env_config_reads_the_key(monkeypatch):
-    from sellbird.config import load_env
+    from inroad.config import load_env
     monkeypatch.setenv("RESEND_API_KEY", "re_x")
     assert load_env().resend_api_key == "re_x"
 
 
 def test_cli_routes_resend_test(monkeypatch):
     import sys
-    import sellbird.cli as cli
-    import sellbird.config as config
-    import sellbird.home as home
-    from sellbird.integrations import resend_mail
+    import inroad.cli as cli
+    import inroad.config as config
+    import inroad.home as home
+    from inroad.integrations import resend_mail
 
     monkeypatch.setattr(home, "seed_home", lambda *a, **k: None)
     monkeypatch.setattr(config, "load_config", lambda: SimpleNamespace())
@@ -273,7 +273,7 @@ def test_cli_routes_resend_test(monkeypatch):
         return True, "Resend verified acme.example; replies read as out@acme.example."
 
     monkeypatch.setattr(resend_mail.ResendProvider, "test_connection", fake)
-    monkeypatch.setattr(sys, "argv", ["sellbird", "resend", "test"])
+    monkeypatch.setattr(sys, "argv", ["inroad", "resend", "test"])
     with pytest.raises(SystemExit) as exit_:
         cli.main()
     assert exit_.value.code == 0

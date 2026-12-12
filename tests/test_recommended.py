@@ -5,9 +5,9 @@ import re
 
 import pytest
 
-from sellbird import recommended as rec
-from sellbird.integrations import trulyinbox as ti
-from sellbird.paths import PROJECT_ROOT
+from inroad import recommended as rec
+from inroad.integrations import trulyinbox as ti
+from inroad.paths import PROJECT_ROOT
 from tests.test_dashboard_signals import client  # noqa: F401  (fixture)
 from tests.test_suite_screens import agent  # noqa: F401  (fixture)
 
@@ -49,7 +49,7 @@ def test_the_disclosure_names_every_affiliate(monkeypatch):
 
 
 def test_trulyinbox_and_discovery_take_their_links_from_here():
-    from sellbird.collectors.discover import provider_menu
+    from inroad.collectors.discover import provider_menu
     assert ti.AFFILIATE_URL == rec.link("trulyinbox") and ti.AFFILIATE_TAG == rec.AFFILIATE_TAG
     menu = {m["key"]: m for m in provider_menu({})}
     dfs = [m for k, m in menu.items() if k.startswith("dataforseo")]
@@ -58,7 +58,7 @@ def test_trulyinbox_and_discovery_take_their_links_from_here():
 
 
 def test_no_source_file_but_this_one_spells_out_a_link():
-    src = [p for p in (PROJECT_ROOT / "sellbird").rglob("*") if p.suffix in (".py", ".js", ".html")]
+    src = [p for p in (PROJECT_ROOT / "inroad").rglob("*") if p.suffix in (".py", ".js", ".html")]
     for service in rec.SERVICES.values():
         holders = [p.name for p in src if service.url in p.read_text(encoding="utf-8")]
         assert holders == ["recommended.py"], (service.name, holders)
@@ -76,14 +76,14 @@ def test_the_docs_carry_the_current_links_and_the_disclosure(name):
         if service.affiliate:
             assert text.count(domain + "/") - text.count("dev." + domain) - text.count("api." + domain) \
                 - text.count("lynx-api." + domain) == text.count(service.url), (name, key)
-    if name != "CLAUDE.md":     # CLAUDE.md sends the agent to `sellbird recommended` instead
+    if name != "CLAUDE.md":     # CLAUDE.md sends the agent to `inroad recommended` instead
         for key in ("reoon", "zerobounce", "hunter", "dataforseo"):
             assert rec.link(key) in text, (name, key)
 
 
 def test_claude_md_tells_the_agent_how_to_recommend():
     text = _text("CLAUDE.md")
-    assert "sellbird recommended" in text and "(affiliate link)" in text
+    assert "inroad recommended" in text and "(affiliate link)" in text
     assert "one service per job" in text
 
 
@@ -108,7 +108,7 @@ def test_the_agent_can_read_the_recommendations_but_not_choose_for_you(client, a
 
 def test_the_command_prints_each_job_once(capsys):
     from types import SimpleNamespace
-    from sellbird.cli import cmd_recommended
+    from inroad.cli import cmd_recommended
     cmd_recommended(SimpleNamespace())
     out = capsys.readouterr().out
     for name in rec.JOBS:

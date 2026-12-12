@@ -4,9 +4,9 @@ from datetime import datetime, timezone
 
 import pytest
 
-from sellbird import extensions
-from sellbird.integrations.mail_provider import SendResult
-from sellbird.send_hooks import (
+from inroad import extensions
+from inroad.integrations.mail_provider import SendResult
+from inroad.send_hooks import (
     NO_HEADERS_HOLD, Cancel, Hold, SendCheck, SendHookError, extra_headers, first_verdict,
 )
 from tests.test_outbox_native import (  # noqa: F401  (state is a fixture)
@@ -170,7 +170,7 @@ async def test_a_bad_header_holds_the_email(state, registry):
 async def test_microsoft_refuses_custom_headers_rather_than_dropping_them():
     from types import SimpleNamespace
 
-    from sellbird.integrations.microsoft import MicrosoftProvider
+    from inroad.integrations.microsoft import MicrosoftProvider
     provider = MicrosoftProvider(SimpleNamespace(persona=SimpleNamespace(name="", email="")),
                                  SimpleNamespace())
     assert provider.carries_headers is False
@@ -179,9 +179,9 @@ async def test_microsoft_refuses_custom_headers_rather_than_dropping_them():
 
 
 def test_gmail_smtp_and_resend_carry_headers():
-    from sellbird.integrations.gmail import GmailProvider
-    from sellbird.integrations.resend_mail import ResendProvider
-    from sellbird.integrations.smtp_mail import SmtpImapProvider
+    from inroad.integrations.gmail import GmailProvider
+    from inroad.integrations.resend_mail import ResendProvider
+    from inroad.integrations.smtp_mail import SmtpImapProvider
     assert (GmailProvider.carries_headers and SmtpImapProvider.carries_headers
             and ResendProvider.carries_headers)
 
@@ -191,7 +191,7 @@ async def test_gmail_writes_the_headers_into_the_message():
     import base64
     import email
 
-    from sellbird.integrations import gmail
+    from inroad.integrations import gmail
     from tests.test_mail_identity import _config, _env, _gmail_transport, _Tokens
     sent = []
     provider = gmail.GmailProvider(_config(), _env(), _gmail_transport(sent),
