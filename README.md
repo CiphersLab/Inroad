@@ -134,7 +134,40 @@ cd sellbird
 claude
 ```
 
-Then say **"set up Sellbird for me"**. The repo's `CLAUDE.md` turns Claude Code into the setup guide: it checks where you are, installs what's missing, asks what it needs and trains Sellbird on your product. OpenCode users can ask it to read `CLAUDE.md` (or add `"instructions": ["CLAUDE.md"]` to their OpenCode config) and get the same wizard.
+Then say **"set up Sellbird for me"**. The repo's `CLAUDE.md` turns Claude Code into the setup guide: it checks where you are, installs what's missing, asks what it needs and trains Sellbird on your product.
+
+### Run it with OpenCode
+
+OpenCode can set Sellbird up, drive it as an agent app, and think for it. Start by letting it do the setup:
+
+```bash
+git clone https://github.com/ethanplusai/sellbird.git
+cd sellbird
+opencode
+```
+
+Ask **"Read CLAUDE.md and set up Sellbird for me"** (or add `"instructions": ["CLAUDE.md"]` to your OpenCode config so every session has the wizard). It installs what's missing, asks what it needs and trains Sellbird on your product.
+
+Once `sellbird` is installed, register it with OpenCode and start a new session:
+
+```bash
+sellbird connect opencode     # or: sellbird connect  (adds every agent it finds)
+opencode
+```
+
+Then ask **"What needs me?"** or **"Open Sellbird"**. The tools are the same as in Claude Code; the small cards arrive as text and the dashboard opens in your browser, because OpenCode has no MCP-Apps side panel.
+
+To make OpenCode the brain too, so Sellbird's own calls run through it:
+
+```yaml
+# sellbird.yaml (or sellbird.local.yaml, which wins)
+brain:
+  provider: opencode
+  model: ""                     # empty = the model OpenCode picks
+  # model: anthropic/claude-sonnet-5-5#high
+```
+
+OpenCode must be signed in to a provider (`opencode auth login`). `sellbird status --check` proves the CLI, the private loopback server and the generate endpoint before a run, and `sellbird usage` labels its calls "OpenCode". More: [OpenCode](docs/opencode.md).
 
 ### Or do it yourself
 
