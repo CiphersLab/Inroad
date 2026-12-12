@@ -30,16 +30,6 @@ It runs on your own machine, and by default nothing goes out until you approve i
 
 Inroad lives where you already work: Claude Code, Claude desktop, Codex and OpenCode. Run `inroad connect` once (or press **Connect** in the dashboard), then ask your agent **"What needs me?"** or **"What did you do overnight?"**. It answers with a card in the chat: what Inroad did, what waits for your OK, how each campaign is doing. One click opens the full app beside the chat, already signed in. (In OpenCode the same answers arrive as text, and the app opens in your browser instead of a side panel.)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/in-claude-dark.png">
-  <img alt="Claude desktop: you ask &quot;What needs me today?&quot;, Claude answers with Inroad's Today card (people found, emails sent, conversations, what waits for you), and Inroad's Outbound page is open in the side panel with a draft and the reason that person was picked" src="docs/screenshots/in-claude-light.png">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/in-codex-dark.png">
-  <img alt="Codex: you ask how the Lakewood campaign is doing, Codex answers with Inroad's campaign card (sent, replied, meetings, one email waiting for you), and Inroad's Today page is open in the side panel" src="docs/screenshots/in-codex-light.png">
-</picture>
-
 Your agent can read everything, draft, plan and explain. Approving, sending, buying and resuming are always your clicks, in the app. Your agent gets its own key with limited reach, never your dashboard token, and Set up, Your agent logs every call it makes and has a switch that cuts it off. More: [Inroad inside your agent app](docs/agent-app.md).
 
 ## The app
@@ -48,12 +38,12 @@ Today, Outbound, Calendar and Numbers each open with one sentence on where thing
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/today-dark.png">
-  <img alt="The Today page: Claude found 3 people in the last day and 4 emails wait for your OK, four headline figures with trends, the last setup step, and what needs you" src="docs/screenshots/today-light.png">
+  <img alt="Inroad's Today page: 2 things need you, 10 people found (+7 this week), 21 emails sent, 2 conversations, 5 waiting on you, and what needs you" src="docs/screenshots/today-light.png">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/outbound-dark.png">
-  <img alt="The Outbound page: Claude wrote 4 emails that wait for you, and each draft opens with why that person was picked, then the email, then Approve, which only you can press" src="docs/screenshots/outbound-light.png">
+  <img alt="The Outbound page: 4 drafts waiting, and the first opens with why Elena Park was picked, the email, and Approve, which only you can press" src="docs/screenshots/outbound-light.png">
 </picture>
 
 <sub>The demo data is invented: "Bookwell" selling online booking to roofers, dental practices and HVAC shops, on `.example` and `.test` domains.</sub>
