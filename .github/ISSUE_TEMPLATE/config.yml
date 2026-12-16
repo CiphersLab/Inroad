@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Troubleshooting guide
-    url: https://github.com/khanani92/inroad/blob/main/docs/troubleshooting.md
+    url: https://github.com/CiphersLab/Inroad/blob/main/docs/troubleshooting.md
     about: Common problems and their fixes.
   - name: Report a security problem
-    url: https://github.com/khanani92/inroad/security/advisories/new
+    url: https://github.com/CiphersLab/Inroad/security/advisories/new
     about: Report vulnerabilities privately, not as an issue.

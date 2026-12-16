@@ -7,7 +7,7 @@ above on macOS or Windows. On a remote Linux host, reach the dashboard through
 an SSH tunnel rather than exposing its port to the network.
 
 ```bash
-git clone https://github.com/khanani92/inroad.git
+git clone https://github.com/CiphersLab/Inroad.git
 cd inroad
 
 # Create the credentials file only if you do not already have one.

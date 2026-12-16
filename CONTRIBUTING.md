@@ -72,9 +72,9 @@ earlier) keeps its MIT notice in `NOTICE`.
 
 ### Contributor License Agreement
 
-This fork does not require the upstream Contributor License Agreement.
-Contributions are accepted under the AGPL-3.0. The upstream project's
-[CLA.md](CLA.md) is kept for history; signing it is not needed here.
+This project does not require a Contributor License Agreement. Contributions
+are accepted under the AGPL-3.0. The upstream project (Sellbird) has its own
+CLA; it does not apply here and is not required.
 
 ### Sign-off
 

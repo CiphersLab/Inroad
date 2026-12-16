@@ -275,23 +275,26 @@ def menu_items(status: TrayStatus, autostart_on: bool) -> list[MenuRow]:
     return rows
 
 
-# The Inroad swallow, from inroad/web/inroad-mark.svg (viewBox 0 0 1040 640).
-BIRD_PATH = ("M83 0C246 47 417 91 562 157C676 209 759 258 744 314C813 257 896 239 954 301"
-             "L1034 324L944 359C837 473 731 548 563 524C506 516 464 513 427 519L0 631L407 406"
-             "L224 213L555 300L420 428L663 315L630 281C407 229 264 237 83 0Z")
-BIRD_BOX = (1040, 640)
+# The Inroad mark, from inroad/web/inroad-mark.svg (viewBox 0 0 64 64).
+MARK_PATHS = (
+    "M10 8L46 8C52.6 8 58 13.4 58 20L58 44C58 50.6 52.6 56 46 56L10 56L10 48L46 48"
+    "C48.2 48 50 46.2 50 44L50 20C50 17.8 48.2 16 46 16L10 16Z",
+    "M4 28L24 28L24 17L45 32L24 47L24 36L4 36Z",
+)
+MARK_BOX = (64, 64)
 
 
-def bird_points(width: float, height: float, x0: float = 0, y0: float = 0,
+def mark_points(path: str, width: float, height: float, x0: float = 0, y0: float = 0,
                 steps: int = 16) -> list[tuple[float, float]]:
-    """BIRD_PATH as a polygon scaled into a width x height box at (x0, y0).
+    """One MARK_PATHS path as a polygon scaled into a width x height box at
+    (x0, y0).
 
-    The path only uses absolute M, L, C and Z, so curves are sampled here
+    The paths only use absolute M, L, C and Z, so curves are sampled here
     instead of pulling in an SVG renderer."""
     import re
 
-    tokens = re.findall(r"[MLCZ]|-?\d+(?:\.\d+)?", BIRD_PATH)
-    sx, sy = width / BIRD_BOX[0], height / BIRD_BOX[1]
+    tokens = re.findall(r"[MLCZ]|-?\d+(?:\.\d+)?", path)
+    sx, sy = width / MARK_BOX[0], height / MARK_BOX[1]
     pts: list[tuple[float, float]] = []
     cur = (0.0, 0.0)
     i, cmd = 0, ""
@@ -338,9 +341,9 @@ MENUBAR_PT = (31, 18)
 
 
 def draw_icon(state: str, dark: bool, width: int, height: int):
-    """The Inroad swallow filling a width x height pixel image, with a dot
-    in the state's color tucked under the wing. Drawn at 4x and shrunk, so
-    edges stay smooth at any size."""
+    """The Inroad mark filling a width x height pixel image, with a dot
+    in the state's color tucked in its lower-right corner. Drawn at 4x and
+    shrunk, so edges stay smooth at any size."""
     from PIL import Image, ImageDraw
 
     ss = 4
@@ -348,12 +351,13 @@ def draw_icon(state: str, dark: bool, width: int, height: int):
     image = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     r, ring = h * 0.14, h * 0.05
-    # the bird fills the height; a wide image keeps the dot clear of it on the right
-    unit = min((w - (r if w > h * 1.4 else 0)) / BIRD_BOX[0], h * 0.94 / BIRD_BOX[1])
-    bird_w, bird_h = BIRD_BOX[0] * unit, BIRD_BOX[1] * unit
-    left, top = 0 if w > h * 1.4 else (w - bird_w) / 2, (h - bird_h) / 2
-    draw.polygon(bird_points(bird_w, bird_h, left, top),
-                 fill="#ffffff" if dark else "#1d1d1f")
+    # the mark fills the height; a wide image keeps the dot clear of it on the right
+    unit = min((w - (r if w > h * 1.4 else 0)) / MARK_BOX[0], h * 0.94 / MARK_BOX[1])
+    mark_w, mark_h = MARK_BOX[0] * unit, MARK_BOX[1] * unit
+    left, top = 0 if w > h * 1.4 else (w - mark_w) / 2, (h - mark_h) / 2
+    fill = "#ffffff" if dark else "#1d1d1f"
+    for path in MARK_PATHS:
+        draw.polygon(mark_points(path, mark_w, mark_h, left, top), fill=fill)
     cx, cy = w - r - ring, h - r - ring
     hole = Image.new("L", (w, h), 0)  # a clear ring so the dot reads over the wing
     ImageDraw.Draw(hole).ellipse((cx - r - ring, cy - r - ring, cx + r + ring, cy + r + ring),

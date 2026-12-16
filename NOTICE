@@ -1,3 +1,13 @@
+Inroad
+A modified version of Sellbird (formerly Harvey), rebranded in December 2026.
+
+Modifications (December 2026): renamed the project to Inroad, replaced the
+wordmark and mark, added OpenCode and Resend support, and removed the upstream
+CLA workflow. The original notices follow and apply to the code this project
+is derived from.
+
+--------------------------------------------------------------------------------
+
 Sellbird (formerly Harvey)
 Copyright (C) 2026 Voyage Studios LLC, doing business as Sellbird, and the Sellbird contributors
 

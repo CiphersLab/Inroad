@@ -56,7 +56,7 @@ MAX_RATE_LIMIT_RETRIES = 3
 RATE_LIMIT_WAIT_SECONDS = 5.0
 # Asking for the Message-ID is a second call; it must not hold up the send.
 LOOKUP_TIMEOUT = httpx.Timeout(connect=5.0, read=10.0, write=5.0, pool=5.0)
-USER_AGENT = "Inroad/0.5 (+https://github.com/khanani92/inroad)"
+USER_AGENT = "Inroad/0.5 (+https://github.com/CiphersLab/Inroad)"
 
 
 class ResendError(Exception):

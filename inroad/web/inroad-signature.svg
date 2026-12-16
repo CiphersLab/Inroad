@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 40" fill="none" role="img" aria-label="Inroad">
-  <path transform="translate(0 5) scale(0.048)" fill="#244B62" d="M83 0C246 47 417 91 562 157C676 209 759 258 744 314C813 257 896 239 954 301L1034 324L944 359C837 473 731 548 563 524C506 516 464 513 427 519L0 631L407 406L224 213L555 300L420 428L663 315L630 281C407 229 264 237 83 0Z"/>
-  <text x="58" y="30" font-family="Geist, 'Segoe UI', Arial, Helvetica, sans-serif" font-size="26" font-weight="600" letter-spacing="-0.8" fill="#000000">Inroad</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 48" role="img" aria-label="Inroad">
+  <g fill="#000000" transform="translate(0 1) scale(0.72)">
+    <path d="M10 8L46 8C52.6 8 58 13.4 58 20L58 44C58 50.6 52.6 56 46 56L10 56L10 48L46 48C48.2 48 50 46.2 50 44L50 20C50 17.8 48.2 16 46 16L10 16Z"/>
+    <path d="M4 28L24 28L24 17L45 32L24 47L24 36L4 36Z"/>
+  </g>
+  <text x="50" y="34" font-family="Geist, 'Segoe UI', Arial, Helvetica, sans-serif" font-size="30" font-weight="650" letter-spacing="-1.2" fill="#000000">Inroad</text>
 </svg>

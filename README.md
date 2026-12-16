@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/khanani92/inroad">
+  <a href="https://github.com/CiphersLab/Inroad">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/brand/inroad-wordmark-white.svg">
       <img src="docs/brand/inroad-wordmark.svg" alt="Inroad" width="300">
@@ -15,8 +15,8 @@ It runs on your own machine, and by default nothing goes out until you approve i
 </p>
 
 <p align="center">
-  <a href="https://github.com/khanani92/inroad/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/khanani92/inroad?style=flat&logo=github&label=stars&color=244b62&cacheSeconds=3600"></a>
-  <a href="https://github.com/khanani92/inroad/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/khanani92/inroad/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="https://github.com/CiphersLab/Inroad/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/CiphersLab/Inroad?style=flat&logo=github&label=stars&color=244b62&cacheSeconds=3600"></a>
+  <a href="https://github.com/CiphersLab/Inroad/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/CiphersLab/Inroad/actions/workflows/tests.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-244b62"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-244b62?logo=python&logoColor=white">
   <a href="https://github.com/ethanplusai/sellbird"><img alt="Fork of Sellbird" src="https://img.shields.io/badge/fork%20of-Sellbird-8aa0ad"></a>
@@ -38,7 +38,7 @@ Today, Outbound, Calendar and Numbers each open with one sentence on where thing
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/today-dark.png">
-  <img alt="Inroad's Today page: 2 things need you, 10 people found (+7 this week), 21 emails sent, 2 conversations, 5 waiting on you, and what needs you" src="docs/screenshots/today-light.png">
+  <img alt="Inroad's Today page: 2 things need you, 10 people found (+3 this week), 15 emails sent, 2 conversations, 5 waiting on you, and what needs you" src="docs/screenshots/today-light.png">
 </picture>
 
 <picture>
@@ -110,7 +110,7 @@ Finding businesses and people is free: businesses come from OpenStreetMap, peopl
 ### Let Claude set it up
 
 ```bash
-git clone https://github.com/khanani92/inroad.git
+git clone https://github.com/CiphersLab/Inroad.git
 cd inroad
 claude
 ```
@@ -122,7 +122,7 @@ Then say **"set up Inroad for me"**. The repo's `CLAUDE.md` turns Claude Code in
 OpenCode can set Inroad up, drive it as an agent app, and think for it. Start by letting it do the setup:
 
 ```bash
-git clone https://github.com/khanani92/inroad.git
+git clone https://github.com/CiphersLab/Inroad.git
 cd inroad
 opencode
 ```
@@ -287,7 +287,7 @@ database, the logs and the dashboard token.
 
 ## Contributing
 
-Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it covers keeping real contact data out of the repo, test email, signing off your commits, and the one-time [Contributor License Agreement](CLA.md). Found a security problem? Follow [SECURITY.md](SECURITY.md) instead of opening an issue.
+Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it covers keeping real contact data out of the repo, test email and signing off your commits. There is no CLA to sign. Found a security problem? Follow [SECURITY.md](SECURITY.md) instead of opening an issue.
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 

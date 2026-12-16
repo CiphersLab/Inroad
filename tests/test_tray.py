@@ -196,16 +196,16 @@ def test_the_start_log_is_owner_only(tmp_path, monkeypatch):
     assert os.stat(log).st_mode & 0o777 == 0o600
 
 
-def test_icon_is_the_bird_with_a_state_dot():
+def test_icon_is_the_mark_with_a_state_dot():
     pytest.importorskip("PIL")
     from inroad.desktop.tray import COLORS, make_icon
 
-    for dark, bird in ((True, (255, 255, 255)), (False, (29, 29, 31))):
+    for dark, mark in ((True, (255, 255, 255)), (False, (29, 29, 31))):
         image = make_icon("running", dark)
         assert image.size == (64, 64)
         pixels = [image.getpixel((x, y)) for x in range(64) for y in range(64)]
-        # the swallow is drawn in the bar's contrasting color, not one flat circle
-        assert sum(1 for p in pixels if p[3] > 200 and p[:3] == bird) > 200
+        # the mark is drawn in the bar's contrasting color, not one flat circle
+        assert sum(1 for p in pixels if p[3] > 200 and p[:3] == mark) > 200
         assert image.getpixel((0, 0))[3] == 0
     for state, hex_ in COLORS.items():
         dot = make_icon(state, True).getpixel((47, 47))

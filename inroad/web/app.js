@@ -1061,7 +1061,7 @@ async function loadRenameNotice() {
         'The <code>sellbird</code> and <code>harvey</code> commands still work for now; use ' +
         '<code>inroad</code> from here on.</p></div>' +
       '<div class="rename-actions">' +
-        '<a class="btn btn-ghost" href="https://github.com/khanani92/inroad#upgrading-from-sellbird" target="_blank" rel="noopener">What changed</a>' +
+        '<a class="btn btn-ghost" href="https://github.com/CiphersLab/Inroad#upgrading-from-sellbird" target="_blank" rel="noopener">What changed</a>' +
         '<button class="btn btn-secondary" onclick="dismissRenameNotice()">Got it</button>' +
       '</div></div>';
 }

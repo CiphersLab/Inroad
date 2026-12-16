@@ -366,11 +366,12 @@ inroad dashboard
 
 ### Changed
 
-- **Contributor License Agreement.** Outside contributors now sign the
-  [Inroad CLA](CLA.md) once, by commenting on their first pull request. They
-  keep their copyright and give Inroad a license to use the contribution in
-  any version of Inroad, hosted included. A bot checks every pull request.
-  The DCO sign-off stays.
+- **Contributor License Agreement.** Outside contributors then signed the
+  [upstream CLA](https://github.com/ethanplusai/sellbird/blob/main/CLA.md) once,
+  by commenting on their first pull request. They kept their copyright and gave
+  the upstream project a license to use the contribution in any version,
+  hosted included. A bot checked every pull request. The DCO sign-off stays.
+  This project no longer uses that CLA.
 
 - **Today, by importance.** One column: the answer, the four numbers, Finish
   setting up (steps in order, the next one as the only primary button, gone

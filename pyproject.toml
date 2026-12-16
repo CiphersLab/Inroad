@@ -46,9 +46,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/khanani92/inroad"
-Issues = "https://github.com/khanani92/inroad/issues"
-Changelog = "https://github.com/khanani92/inroad/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/CiphersLab/Inroad"
+Issues = "https://github.com/CiphersLab/Inroad/issues"
+Changelog = "https://github.com/CiphersLab/Inroad/blob/main/CHANGELOG.md"
 
 [project.scripts]
 inroad = "inroad.cli:main"

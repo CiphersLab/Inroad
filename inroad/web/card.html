@@ -50,7 +50,7 @@ body { font: 400 14px/20px var(--sans); color: var(--fg); -webkit-font-smoothing
 
 /* Header: the mark, the title, a count, the date. */
 .hd { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
-.mark { width: 20px; height: 13px; flex: none; color: var(--accent); }
+.mark { width: 20px; height: 20px; flex: none; color: var(--accent); }
 .hd h1 { font: 600 14px/20px var(--sans); letter-spacing: -0.005em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center;
   font: 600 11.5px/20px var(--sans); background: var(--wait-bg); color: var(--wait); font-variant-numeric: tabular-nums; }
@@ -178,7 +178,10 @@ button:disabled { opacity: .55; cursor: default; }
   }
   // The Inroad mark (inroad-mark.svg), in the accent colour.
   function mark() {
-    return svg('0 0 1040 640', 'mark', [['path', {fill: 'currentColor', d: 'M83 0C246 47 417 91 562 157C676 209 759 258 744 314C813 257 896 239 954 301L1034 324L944 359C837 473 731 548 563 524C506 516 464 513 427 519L0 631L407 406L224 213L555 300L420 428L663 315L630 281C407 229 264 237 83 0Z'}]]);
+    return svg('0 0 64 64', 'mark', [
+      ['path', {fill: 'currentColor', d: 'M10 8L46 8C52.6 8 58 13.4 58 20L58 44C58 50.6 52.6 56 46 56L10 56L10 48L46 48C48.2 48 50 46.2 50 44L50 20C50 17.8 48.2 16 46 16L10 16Z'}],
+      ['path', {fill: 'currentColor', d: 'M4 28L24 28L24 17L45 32L24 47L24 36L4 36Z'}],
+    ]);
   }
   var STROKE = {fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'};
   function lock() {

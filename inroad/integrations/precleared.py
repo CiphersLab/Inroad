@@ -85,7 +85,7 @@ logger = logging.getLogger("inroad.precleared")
 API_URL = "https://precleared.dev/api/v1/check"
 # Where a free key is made for an email address (create_free_key).
 KEYS_URL = "https://precleared.dev/api/v1/keys"
-USER_AGENT = "inroad (+https://github.com/khanani92/inroad)"
+USER_AGENT = "inroad (+https://github.com/CiphersLab/Inroad)"
 # Precleared answers within 25 seconds (with verdict "unknown" if a register
 # lookup is slow), so the read timeout sits just above that.
 TIMEOUT = httpx.Timeout(connect=10.0, read=30.0, write=10.0, pool=10.0)

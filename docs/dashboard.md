@@ -16,7 +16,7 @@ Plain HTML, CSS and JavaScript served from `inroad/web/`. No build step, no fram
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="screenshots/today-dark.png">
-  <img alt="Inroad's Today page: 2 things need you, 10 people found, 21 emails sent, 2 conversations, and what needs you" src="screenshots/today-light.png">
+  <img alt="Inroad's Today page: 2 things need you, 10 people found, 15 emails sent, 2 conversations, and what needs you" src="screenshots/today-light.png">
 </picture>
 
 There is no sidebar. A dock floats at the bottom with six places, and Set up at its end. A count on a place means something is waiting there. The layout reads the size of its own frame, not the window, so it works the same in a browser, on a phone, and inside the 320 to 420 pixel side panel of an agent app such as Claude desktop or Codex. Today, Outbound, Calendar and Numbers each open with one sentence on where things stand.
@@ -41,7 +41,7 @@ Addresses work as links: `#outbox`, `#signals`, `#calendar` and so on open that 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="screenshots/numbers-dark.png">
-  <img alt="The Numbers page: 3 replies from 45 emails in the last 30 days, with people found, emails sent, replies and meetings over time" src="screenshots/numbers-light.png">
+  <img alt="The Numbers page: 3 replies from 39 emails in the last 30 days, with people found, emails sent, replies and meetings over time" src="screenshots/numbers-light.png">
 </picture>
 
 Colour is kept for meaning. The surface is neutral and a single accent, Pale Harbor, marks what you can act on and where you are. Status (waiting on you, done, failed, running) uses the same small set of tones on every screen. Figures are tabular, so columns line up and a changing number does not shift the layout. The logo is the real signature file, `inroad/web/inroad-signature.svg`, drawn as a mask so it takes the text colour.
