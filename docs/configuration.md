@@ -35,7 +35,7 @@ sequence, so Claude calls and sends go to the best matches first.
 
 `follow_ups` (default true) set to `false` makes a campaign stage only its first email on Gmail, Microsoft, SMTP and Resend. Steps 2 and 3 are never prepared, so none can go out to someone who has not answered. A reply is still read, and the answer waits in the Outbox for you as usual. The Writer still drafts the whole sequence; the Sender just doesn't stage the later steps.
 
-`max_daily_claude_percent` caps whichever subscription `brain.provider` uses (the name predates Codex support).
+`max_daily_claude_percent` caps whichever subscription `brain.provider` uses (the name predates the Codex and OpenCode providers).
 
 If `inroad.local.yaml` exists it wins. It's gitignored, so a fork can carry real product configuration while the tracked `inroad.yaml` stays a template — nobody publishes their positioning and pricing by accident.
 
@@ -49,7 +49,7 @@ inroad discover              # find businesses; --providers / --estimate
 inroad profile               # read discovered companies' sites (free)
 inroad train <url>           # learn a product from its website (--provider codex --model gpt-5.5)
 inroad status                # pipeline summary
-inroad usage                 # active provider's quota + per-agent tokens
+inroad usage                 # active brain's usage and quota (Claude, Codex or OpenCode)
 inroad outbox                # review queued email
 inroad export                # deliverable prospects → CSV
 inroad import people.csv     # bring your own list in; checks each address, emails nobody

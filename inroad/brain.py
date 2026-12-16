@@ -110,7 +110,7 @@ class _NoQuota:
 
 class Brain:
     def __init__(self, state: StateManager, brain_config=None, transport=None):
-        """``transport``, when given, replaces the Claude and Codex CLIs: an
+        """``transport``, when given, replaces the Claude, Codex and OpenCode runtimes: an
         ``async transport(prompt, *, agent, task, timeout, expect_json) -> str``
         that returns the model's text ("" on failure). It may carry a
         ``paused_reason`` attribute (str) to pause calls the way a usage limit

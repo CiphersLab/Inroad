@@ -1,4 +1,4 @@
-"""Inroad — the open-source outreach platform that runs on your Claude or Codex subscription."""
+"""Inroad — the open-source outreach platform that runs on your Claude, ChatGPT or OpenCode brain."""
 
 import sys
 

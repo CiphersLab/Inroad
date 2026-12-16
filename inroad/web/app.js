@@ -2036,8 +2036,11 @@ async function loadUsage() {
     tablesEl.innerHTML = emptyState(icon('usage'), 'No usage recorded yet',
       'Once Inroad starts making model calls (Claude, Codex or OpenCode), every one is logged here with calls and tokens by provider, agent and task.');
   } else {
-    const providers = data.by_provider || [];
-    const showProviders = providers.length > 1 || (providers.length === 1 && providers[0].provider !== 'claude');
+    const providerNames = {claude: 'Claude', codex: 'Codex', opencode: 'OpenCode'};
+    const providers = (data.by_provider || []).map(r => Object.assign({}, r, {
+      provider: own(providerNames, r.provider) || r.provider,
+    }));
+    const showProviders = providers.length > 1 || (providers.length === 1 && providers[0].provider !== 'Claude');
     tablesEl.innerHTML =
       (showProviders ? table('By Provider (30 days)', providers, 'Provider') : '') +
       table('By Agent (30 days)', data.by_agent, 'Agent') +

@@ -14,7 +14,7 @@ Your selected subscription covers model calls, subject to its usage limits. That
 
 | | |
 |---|---|
-| Claude Pro/Max or a ChatGPT plan with Codex access | your existing subscription |
+| Claude Pro/Max, a ChatGPT plan with Codex access, or OpenCode with a provider signed in | your existing subscription (OpenCode may instead use an API key you pay directly) |
 | Finding businesses | **$0** on the default source, or ~$0.37 per 1,000 on the cheapest paid one |
 | Reading their websites | **$0** — three HTTP requests each, no model call |
 | Writing and sending | your subscription + a mailbox (~$7/mo Google Workspace) |
@@ -22,7 +22,7 @@ Your selected subscription covers model calls, subject to its usage limits. That
 
 For comparison, the tools Inroad replaces start at $250–500/month — and they are weakest precisely where Inroad is strongest: small local businesses with 5–50 people, where single-provider contact coverage caps out around 30% and micro-businesses are frequently absent entirely.
 
-**Inroad also budgets itself.** It reads the active provider's subscription quota and throttles to leave headroom for your own Claude, Codex or OpenCode work. Set `max_daily_claude_percent: 80` for any provider-the setting's name predates Codex support. If quota cannot be read, Inroad reports it as unavailable and falls back to its daily call budget.
+**Inroad also budgets itself.** It reads the active provider's subscription quota and throttles to leave headroom for your own Claude, Codex or OpenCode work. Set `max_daily_claude_percent: 80` for any provider-the setting's name predates Codex and OpenCode support. If quota cannot be read (OpenCode reports no subscription windows), Inroad reports it as unavailable and falls back to its daily call budget.
 
 Inroad runs locally with your own login. Check the terms and usage limits of the provider you choose.
 
@@ -83,7 +83,7 @@ tests/                   # 242 tests
 
 **You decide what a good prospect is.** Inroad proposes signals; you confirm them. A prospect list you can't explain is a prospect list you shouldn't send to.
 
-**If it can be gotten deterministically, don't use a model.** Rank position, tech detection, junk filtering, the priority decision, the pre-send gate — all plain code. Claude or Codex is reserved for the parts that need judgment. That's why this runs on a subscription at all.
+**If it can be gotten deterministically, don't use a model.** Rank position, tech detection, junk filtering, the priority decision, the pre-send gate — all plain code. Claude, Codex or OpenCode is reserved for the parts that need judgment. That's why this runs on a subscription at all.
 
 **A failure is an observation, not silence.** "No team page found" is a finding. "Overpass is throttling" is a finding. Silent failures look exactly like clean results, which is how a broken run gets mistaken for an empty market.
 

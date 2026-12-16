@@ -176,7 +176,7 @@ def _check_codex_cli() -> bool:
 
 
 async def _test_claude(brain: Brain) -> bool:
-    """Test that the configured brain answers (Claude or Codex)."""
+    """Test that the configured brain answers (Claude, Codex or OpenCode)."""
     response = await brain.think(
         "Respond with exactly: INROAD_READY",
         session_id="inroad-setup-test",

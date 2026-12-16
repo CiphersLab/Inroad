@@ -245,7 +245,7 @@ def build_server(client_factory: Callable[[], CoreClient] = default_client, *,
 
     @server.tool()
     async def usage() -> dict:
-        """How much of the Claude or Codex subscription Inroad has used, and its own calls."""
+        """How much of the Claude, Codex or OpenCode brain Inroad has used, and its own calls."""
         return await read("/api/usage")
 
     @server.tool()

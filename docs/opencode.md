@@ -102,6 +102,12 @@ can't use the chosen model, Inroad pauses with the reason OpenCode gave
 falling back. It reports no subscription windows, so the budget gate falls back
 to Inroad's own daily call limit.
 
+OpenCode calls and tokens are recorded in the usage ledger like Claude and
+Codex: `inroad usage` and the dashboard's Numbers → Model usage view list them
+under OpenCode, by agent and task. The quota card shows "OpenCode Usage" with
+no gauge (OpenCode publishes no subscription windows), and `inroad status`
+lists OpenCode calls today alongside Claude and Codex.
+
 ## Setup help from inside OpenCode
 
 OpenCode reads `AGENTS.md` rather than `CLAUDE.md`, and this repo keeps

@@ -248,8 +248,7 @@ def cmd_status(args):
         by_provider = summary.get("usage_today_by_provider", {})
         print(f"  Claude calls today:   {by_provider.get('claude', summary['usage_today'])}")
         print(f"  Codex calls today:    {by_provider.get('codex', 0)}")
-        if by_provider.get("opencode"):
-            print(f"  OpenCode calls today: {by_provider['opencode']}")
+        print(f"  OpenCode calls today: {by_provider.get('opencode', 0)}")
         from inroad.config import compliance_notice, load_config, sending_notice
         loaded = None
         try:
@@ -402,11 +401,13 @@ def cmd_usage(args):
             )
 
         by_provider = await state.usage_by_provider(days=args.days)
+        provider_names = {"claude": "Claude", "codex": "Codex", "opencode": "OpenCode"}
         if len(by_provider) > 1 or (by_provider and by_provider[0]["provider"] != "claude"):
             print(f"\n  By provider (last {args.days} days):")
             for row in by_provider:
+                name = str(row["provider"])
                 print(
-                    f"    {row['provider']:<14} {row['calls']:>5} calls  "
+                    f"    {provider_names.get(name, name):<14} {row['calls']:>5} calls  "
                     f"{row['output_tokens']:>10,} out tokens"
                 )
 

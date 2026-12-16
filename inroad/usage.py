@@ -1,10 +1,10 @@
 """Usage accounting helpers.
 
-Inroad's usage ledger is built entirely from its OWN Claude calls: every
-`claude -p` invocation goes through the Brain, which parses the call's
-result JSON and writes one usage_events row tagged with the agent and task
-(see inroad/brain.py). That path is the single source of truth — it never
-sees, and never records, your other Claude Code sessions.
+Inroad's usage ledger is built entirely from its OWN model calls on its
+configured brain (Claude, Codex or OpenCode): every call goes through the
+Brain, which writes one usage_events row tagged with the provider, agent and
+task (see inroad/brain.py). That path is the single source of truth — it never
+sees, and never records, your other Claude Code, Codex or OpenCode sessions.
 
 (An earlier version also scanned every transcript in the Claude config
 directory to "backfill" usage. That pulled in unrelated projects' sessions
