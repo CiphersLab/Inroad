@@ -66,9 +66,18 @@ Walk through these steps conversationally. Ask one thing at a time. Don't overwh
 
 ### Step 1: Install Dependencies
 
+macOS / Linux:
 ```bash
 python3 -m venv .venv && source .venv/bin/activate && pip install -e .
 ```
+
+Windows (PowerShell, in the Inroad folder):
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e .
+```
+If PowerShell blocks the activation script ("running scripts is disabled on this system"), run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first, or in Command Prompt use `.venv\Scripts\activate.bat`. Without activation, run `.\.venv\Scripts\inroad.exe <command>` directly. Tell Windows users these steps rather than pasting bash `source` commands.
 
 Then install the browser for LinkedIn prospecting:
 ```bash
@@ -414,7 +423,7 @@ inroad trulyinbox [connect|other]  # Warmup service: connect TrulyInbox, or reco
 ```
 
 ### Common Issues
-- **"command not found: inroad"**: Activate venv first: `source .venv/bin/activate`
+- **"command not found: inroad" (or Windows "not recognized")**: Activate the venv first: `source .venv/bin/activate` (macOS/Linux), `.\.venv\Scripts\Activate.ps1` (Windows PowerShell) or `.venv\Scripts\activate.bat` (cmd). On Windows, if PowerShell says "running scripts is disabled on this system", run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` and activate again, or run `.\.venv\Scripts\inroad.exe <command>` directly. A "how do you want to open this file" dialog means a `.ps1` was run from cmd or double-clicked: use `activate.bat` in cmd.
 - **"ModuleNotFoundError: No module named 'inroad'" after install (macOS)**: Python 3.13 silently ignores `.pth` files that carry the macOS hidden file flag, and some Macs propagate that flag into `.venv`. Run `inroad install` again (it auto-fixes by linking the package), or manually: `ln -s "$(pwd)/inroad" .venv/lib/python3.13/site-packages/inroad`
 - **"externally-managed-environment"**: Use a venv, not system Python
 - **SQLite errors**: The `data/` directory is created automatically on first run

@@ -152,9 +152,12 @@ OpenCode must be signed in to a provider (`opencode auth login`). `inroad status
 
 ### Or do it yourself
 
+#### macOS and Linux
+
 ```bash
 # 1. Install. Use python3.13, not python3: on macOS bare python3 is 3.9.
 python3.13 -m venv .venv && source .venv/bin/activate && pip install -e .
+python -m playwright install chromium
 
 # 2. Add credentials. Every variable is documented inline.
 cp .env.example .env && $EDITOR .env
@@ -172,6 +175,51 @@ inroad discover
 inroad dashboard          # prints a private link to http://127.0.0.1:5555
 inroad run
 ```
+
+#### Windows
+
+Open **PowerShell** (or Command Prompt) in the Inroad folder — in File Explorer, Shift-right-click the folder and choose *Open PowerShell window here* (or type `cd D:\path\to\Inroad`). Run:
+
+```powershell
+# 1. Install (first time only).
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e .
+python -m playwright install chromium
+
+# 2. Add credentials. Every variable is documented inline.
+Copy-Item .env.example .env
+notepad .env
+
+# 3–6. Same commands as above (train, signals, discover, dashboard, run).
+```
+
+- **If PowerShell says "running scripts is disabled on this system"**, allow scripts for this window only, then activate again:
+  ```powershell
+  Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+  .\.venv\Scripts\Activate.ps1
+  ```
+  Or in **Command Prompt (cmd)** use `.venv\Scripts\activate.bat` instead of the `.ps1` line (and `copy .env.example .env` in step 2). Never double-click `Activate.ps1`: Windows will ask how to open it.
+- **No activation?** You can always run `.\.venv\Scripts\inroad.exe <command>` directly from the Inroad folder.
+- Once activated, your prompt shows `(.venv)`. If `inroad` still says "not recognized", the environment isn't active or you're in a different folder.
+
+### Running Inroad again later
+
+You only install once. For every new terminal window: open it in the Inroad folder, activate the environment, then run a command.
+
+```powershell
+cd D:\path\to\Inroad
+.\.venv\Scripts\Activate.ps1     # cmd: .venv\Scripts\activate.bat
+inroad status
+```
+
+| Want to... | Command |
+|---|---|
+| Open the web app | `inroad dashboard` — leave the window open and click the private link it prints |
+| Start the automatic loop | `inroad run` — leave the window open; Ctrl+C stops it |
+| See where things stand | `inroad status` |
+| Stop the dashboard | press Ctrl+C in its window, or close that window |
+| See every command | `inroad --help` |
 
 On Linux you can also [run it with Docker](docs/docker.md).
 

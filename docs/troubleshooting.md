@@ -2,7 +2,9 @@
 
 ## Troubleshooting
 
-**`command not found: inroad`** — `source .venv/bin/activate` first.
+**`command not found: inroad` / `'inroad' is not recognized`** — Activate the virtual environment in that terminal first: `source .venv/bin/activate` (macOS/Linux), `.\.venv\Scripts\Activate.ps1` (Windows PowerShell) or `.venv\Scripts\activate.bat` (Windows Command Prompt). Your prompt should then show `(.venv)`. Or call the executable directly from the Inroad folder: `.\.venv\Scripts\inroad.exe <command>`.
+
+**Windows PowerShell: "running scripts is disabled on this system"** — Allow scripts for this window only, then activate again: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` and `.\.venv\Scripts\Activate.ps1`. To allow your own scripts permanently, use `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` once. In Command Prompt (cmd), use `.venv\Scripts\activate.bat` instead — cmd does not understand `.ps1` files (it asks "how do you want to open this file", as can double-clicking `Activate.ps1`).
 
 **`ModuleNotFoundError: No module named 'inroad'` after install (macOS)** — Python 3.13 silently ignores `.pth` files carrying the macOS hidden flag, and some Macs propagate that flag into `.venv`. Run `inroad install` again (it auto-fixes), or: `ln -s "$(pwd)/inroad" .venv/lib/python3.13/site-packages/inroad`
 
@@ -26,6 +28,6 @@
 
 **Inroad does nothing during the day** — Check `quiet_hours` and whether it hit `max_daily_claude_percent`. `inroad status` shows current state; the `actions` table logs every decision.
 
-**How do I stop it right now?** — `Ctrl+C`, or `inroad sending pause` to stop outbound while leaving the loop running. State is in SQLite, so it resumes cleanly.
+**How do I stop it right now?** — `Ctrl+C` in the terminal running `inroad dashboard` or `inroad run` stops that process. If it was started in the background, end the process listening on port 5555 (PowerShell: `Get-NetTCPConnection -LocalPort 5555 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess }`). `inroad sending pause` stops outbound email while leaving the loop running. State is in SQLite, so it resumes cleanly.
 
 **Where does my data live?** — All local: `data/inroad.db`, `.env`, `inroad.yaml`. Nothing goes anywhere except the APIs you configured.
