@@ -28,21 +28,13 @@ It runs on your own machine, and by default nothing goes out until you approve i
 
 ## Watch
 
-**How Inroad works** — finds companies that need what you sell, writes each person a personal cold email, sends it from your own mailbox, and handles the replies. 2:55.
+[![How Inroad works — click to play the 2:55 video](docs/videos/how-it-works-preview.gif)](docs/videos/how-it-works.mp4)
 
-<video controls preload="metadata" poster="docs/videos/how-it-works.jpg" width="100%">
-  <source src="docs/videos/how-it-works.mp4" type="video/mp4">
-  <a href="docs/videos/how-it-works.mp4">Watch “How Inroad works” (MP4, 2:55)</a>
-</video>
+**How Inroad works** — finds companies that need what you sell, writes each person a personal cold email, sends it from your own mailbox, and handles the replies. 2:55. ▶ **[Play the video](docs/videos/how-it-works.mp4)** · [Narration script](docs/videos/how-it-works-script.md) · [Captions](docs/videos/how-it-works.vtt)
 
-**How to set up Inroad on Windows** — from a PowerShell window to your first campaign: install, keys, train, signals, discover, connect, run. 2:52.
+[![How to set up Inroad on Windows — click to play the 2:52 video](docs/videos/how-to-setup-preview.gif)](docs/videos/how-to-setup.mp4)
 
-<video controls preload="metadata" poster="docs/videos/how-to-setup.jpg" width="100%">
-  <source src="docs/videos/how-to-setup.mp4" type="video/mp4">
-  <a href="docs/videos/how-to-setup.mp4">Watch “How to set up Inroad on Windows” (MP4, 2:52)</a>
-</video>
-
-Narration scripts and captions are in [`docs/videos/`](docs/videos/) (`*-script.md`, `*.vtt`).
+**How to set up Inroad on Windows** — from a PowerShell window to your first campaign: install, keys, train, signals, discover, connect, run. 2:52. ▶ **[Play the video](docs/videos/how-to-setup.mp4)** · [Narration script](docs/videos/how-to-setup-script.md) · [Captions](docs/videos/how-to-setup.vtt)
 
 ## Inside your agent
 

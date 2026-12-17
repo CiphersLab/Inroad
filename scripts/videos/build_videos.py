@@ -14,7 +14,7 @@ Pipeline per video:
   5. write poster JPG, WebVTT captions and a plain-text script next to it
 
 Usage:
-    .venv/Scripts/python.exe scripts/videos/build_videos.py [how-it-works|how-to-setup|all]
+    .venv/Scripts/python.exe scripts/videos/build_videos.py [how-it-works|how-to-setup|previews|all]
 """
 
 from __future__ import annotations
@@ -1344,12 +1344,70 @@ def build_video(slug: str, title: str, scenes: list[dict], voice: str = VOICE) -
     print(f"[{slug}] done -> {final} ({dur:.1f}s, {final.stat().st_size / 1e6:.1f} MB)")
 
 
+PREVIEWS = {
+    # slug: (label on the GIF, [(start_seconds, duration_seconds), ...])
+    "how-it-works": (
+        "Watch the full video  -  2m 55s",
+        [(0.5, 2.2), (59.6, 1.8), (130.4, 1.8), (159.0, 2.2)],
+    ),
+    "how-to-setup": (
+        "Watch the full video  -  2m 52s",
+        [(0.5, 2.2), (10.6, 1.8), (42.8, 1.9), (159.4, 2.1)],
+    ),
+}
+
+
+def build_preview(slug: str) -> None:
+    """Make a small looping GIF preview (linked to the MP4 in the README)."""
+    label, cuts = PREVIEWS[slug]
+    src = OUT_DIR / f"{slug}.mp4"
+    out = OUT_DIR / f"{slug}-preview.gif"
+    font = "C\\:/Windows/Fonts/segoeuib.ttf"
+    n = len(cuts)
+    split_outs = "".join(f"[in{i}]" for i in range(n))
+    parts = [f"[0:v]split={n}{split_outs}"]
+    labels = []
+    for i, (start, dur) in enumerate(cuts):
+        parts.append(
+            f"[in{i}]trim=start={start}:duration={dur},setpts=PTS-STARTPTS,"
+            f"scale=720:-2,fps=10[c{i}]"
+        )
+        labels.append(f"[c{i}]")
+    draw = (
+        f"drawtext=fontfile='{font}':text='{label}':fontcolor=white:"
+        f"fontsize=22:box=1:boxcolor=0x000000B0:boxborderw=10:x=22:y=h-54"
+    )
+    fc = (
+        ";".join(parts)
+        + ";"
+        + "".join(labels)
+        + "concat=n="
+        + str(n)
+        + ":v=1:a=0,"
+        + draw
+        + ",split[s0][s1];[s0]palettegen=max_colors=128:stats_mode=diff[p];"
+        "[s1][p]paletteuse=dither=bayer:bayer_scale=4[out]"
+    )
+    proc = subprocess.run([
+        "ffmpeg", "-y", "-v", "error", "-i", str(src),
+        "-filter_complex", fc, "-map", "[out]",
+        "-loop", "0", str(out),
+    ], capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise RuntimeError(f"preview failed: {proc.stderr[-800:]}")
+    print(f"[{slug}] preview -> {out} ({out.stat().st_size / 1e6:.2f} MB)")
+
+
 def main() -> None:
     target = sys.argv[1] if len(sys.argv) > 1 else "all"
     if target in ("all", "how-it-works"):
         build_video("how-it-works", "How Inroad works", video1_scenes())
     if target in ("all", "how-to-setup"):
         build_video("how-to-setup", "How to set up Inroad on Windows", video2_scenes())
+    if target in ("all", "previews", "how-it-works"):
+        build_preview("how-it-works")
+    if target in ("all", "previews", "how-to-setup"):
+        build_preview("how-to-setup")
 
 
 if __name__ == "__main__":
