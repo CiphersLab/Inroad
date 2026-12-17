@@ -1,0 +1,181 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:02.330
+Here is how to set up Inroad
+
+00:00:02.262 --> 00:00:04.605
+on Windows in about five minutes You
+
+00:00:04.538 --> 00:00:06.992
+will install it add your keys train
+
+00:00:06.925 --> 00:00:08.768
+it on your product and start it
+
+00:00:08.700 --> 00:00:09.855
+from your own terminal
+
+00:00:11.686 --> 00:00:14.928
+Before you start you need Python 3.11
+
+00:00:14.861 --> 00:00:17.291
+or newer an agent signed in Claude
+
+00:00:17.223 --> 00:00:20.704
+Code Codex or OpenCode and a mailbox
+
+00:00:20.636 --> 00:00:26.041
+to send from Gmail Microsoft 365 SMTP or
+
+00:00:25.973 --> 00:00:29.303
+Resend An address-checker key like Reoon's free
+
+00:00:29.236 --> 00:00:31.341
+tier is strongly recommended
+
+00:00:33.376 --> 00:00:36.031
+First open PowerShell in the folder where
+
+00:00:35.964 --> 00:00:38.119
+you keep your projects clone the Inroad
+
+00:00:38.051 --> 00:00:40.168
+repository and move into it
+
+00:00:42.002 --> 00:00:45.070
+Next create a virtual environment and activate
+
+00:00:45.002 --> 00:00:48.344
+it If PowerShell blocks scripts allow them
+
+00:00:48.277 --> 00:00:51.057
+for this window only then activate again
+
+00:00:51.340 --> 00:00:54.570
+Install Inroad and install the Chromium browser
+
+00:00:54.502 --> 00:00:55.594
+Playwright needs
+
+00:00:57.444 --> 00:01:00.049
+Copy the example environment file and open
+
+00:00:59.982 --> 00:01:02.474
+it in Notepad Add your email provider
+
+00:01:02.406 --> 00:01:04.549
+credentials and an address-checker key
+
+00:01:04.832 --> 00:01:07.762
+Everything is documented inline Keep your keys
+
+00:01:07.694 --> 00:01:09.974
+private and never commit the dot env
+
+00:01:09.906 --> 00:01:12.874
+file If OpenCode is your brain set
+
+00:01:12.806 --> 00:01:14.649
+the provider in your local config
+
+00:01:16.486 --> 00:01:18.904
+Now teach Inroad what you sell Run
+
+00:01:18.836 --> 00:01:21.354
+inroad train with your company website It
+
+00:01:21.286 --> 00:01:23.279
+crawls the site and writes your product
+
+00:01:23.211 --> 00:01:26.604
+knowledge your ideal customer profile and your
+
+00:01:26.536 --> 00:01:27.816
+competitive research
+
+00:01:29.648 --> 00:01:31.553
+Then open the dashboard and go to
+
+00:01:31.486 --> 00:01:33.853
+Your company Your offer Pick the free
+
+00:01:33.786 --> 00:01:36.028
+thing your first email will offer and
+
+00:01:35.998 --> 00:01:38.366
+preview the sample email until it sounds
+
+00:01:38.298 --> 00:01:38.878
+like you
+
+00:01:40.722 --> 00:01:44.190
+Next choose your signals Run inroad signals
+
+00:01:44.210 --> 00:01:47.227
+confirm free That turns on every signal
+
+00:01:47.160 --> 00:01:50.014
+that costs nothing Paid rank signals stay
+
+00:01:49.947 --> 00:01:51.340
+off until you choose them
+
+00:01:53.188 --> 00:01:55.856
+Find your first businesses with inroad discover
+
+00:01:56.138 --> 00:01:58.993
+The default OpenStreetMap source is free and
+
+00:01:58.938 --> 00:02:02.268
+needs no account Inroad estimates cost before
+
+00:02:02.263 --> 00:02:03.256
+any paid run
+
+00:02:05.102 --> 00:02:07.794
+Connect your agent with inroad connect It
+
+00:02:07.727 --> 00:02:10.482
+adds Inroad to Claude Code Claude desktop
+
+00:02:10.540 --> 00:02:13.557
+Codex and OpenCode Start a new agent
+
+00:02:13.490 --> 00:02:16.507
+session afterwards and ask what needs me
+
+00:02:18.610 --> 00:02:21.428
+Finally run inroad dashboard and open the
+
+00:02:21.360 --> 00:02:24.028
+private link it prints Then run inroad
+
+00:02:23.960 --> 00:02:26.378
+run to start the heartbeat loop Every
+
+00:02:26.310 --> 00:02:28.190
+email stops in the Outbox for your
+
+00:02:28.122 --> 00:02:30.852
+approval To use it again later open
+
+00:02:30.785 --> 00:02:33.165
+PowerShell in the folder activate the
+
+00:02:33.098 --> 00:02:36.752
+environment and run inroad dashboard Control C
+
+00:02:36.685 --> 00:02:37.402
+stops it
+
+00:02:39.836 --> 00:02:41.966
+That is it The full guide and
+
+00:02:41.986 --> 00:02:43.791
+every command are in the README on
+
+00:02:43.724 --> 00:02:47.304
+GitHub at CiphersLab slash Inroad Clone it
+
+00:02:47.498 --> 00:02:49.829
+star it and start your first campaign

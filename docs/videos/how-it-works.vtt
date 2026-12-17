@@ -1,0 +1,181 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:03.705
+Inroad is an open-source outreach platform that
+
+00:00:03.638 --> 00:00:05.705
+finds companies that need what you sell
+
+00:00:05.988 --> 00:00:08.768
+writes personal cold emails sends them from
+
+00:00:08.700 --> 00:00:11.505
+your own mailbox and handles the replies
+
+00:00:11.788 --> 00:00:13.093
+all on your own machine
+
+00:00:14.926 --> 00:00:17.618
+Most outbound tools charge per seat per
+
+00:00:17.551 --> 00:00:19.968
+lead and per token keep your data
+
+00:00:19.901 --> 00:00:21.968
+in the cloud and send whatever their
+
+00:00:21.951 --> 00:00:25.293
+AI writes Inroad is open source runs
+
+00:00:25.226 --> 00:00:27.393
+locally and nothing goes out without your
+
+00:00:27.326 --> 00:00:27.956
+approval
+
+00:00:29.792 --> 00:00:32.334
+It lives inside your agent Claude Code
+
+00:00:32.530 --> 00:00:36.534
+Claude desktop Codex or OpenCode Ask what
+
+00:00:36.467 --> 00:00:38.697
+needs me and it answers with what
+
+00:00:38.630 --> 00:00:40.460
+needs your decision and what it did
+
+00:00:40.392 --> 00:00:43.472
+overnight Approving and sending are always your
+
+00:00:43.404 --> 00:00:43.997
+clicks
+
+00:00:45.834 --> 00:00:48.014
+And there is no model API bill
+
+00:00:48.296 --> 00:00:50.202
+Inroad thinks through the subscription you
+
+00:00:50.146 --> 00:00:53.252
+already pay for Finding businesses is free
+
+00:00:53.184 --> 00:00:56.152
+on OpenStreetMap and reading websites costs
+
+00:00:56.084 --> 00:00:58.514
+nothing because no model is called
+
+00:01:00.364 --> 00:01:02.606
+Here is the pipeline end to end
+
+00:01:02.914 --> 00:01:05.319
+find companies learn why they would buy
+
+00:01:05.514 --> 00:01:08.956
+find who decides verify the address write
+
+00:01:09.264 --> 00:01:13.044
+approve send and handle replies You can
+
+00:01:12.976 --> 00:01:14.094
+stop at any step
+
+00:01:16.126 --> 00:01:18.718
+Discovery is the only stage that spends
+
+00:01:18.651 --> 00:01:21.256
+money so it estimates first and you
+
+00:01:21.188 --> 00:01:23.794
+set a hard spend cap Start free
+
+00:01:23.726 --> 00:01:26.256
+with OpenStreetMap For more businesses
+
+00:01:26.451 --> 00:01:28.156
+DataForSEO or Serper
+
+00:01:30.008 --> 00:01:32.538
+Inroad reads each company's own website for
+
+00:01:32.470 --> 00:01:35.438
+buying signals you confirmed no online booking
+
+00:01:35.670 --> 00:01:37.626
+a role they are hiring for or
+
+00:01:37.558 --> 00:01:41.350
+their tech stack Inroad proposes You decide
+
+00:01:43.194 --> 00:01:45.049
+Then it finds the owner or manager
+
+00:01:45.019 --> 00:01:47.412
+named on the company's pages learns the
+
+00:01:47.344 --> 00:01:50.112
+company's email pattern and verifies one
+
+00:01:50.044 --> 00:01:53.236
+address Only deliverable addresses are ever
+
+00:01:53.169 --> 00:01:53.812
+emailed
+
+00:01:55.660 --> 00:01:58.378
+The writer drafts a short personal sequence
+
+00:01:58.310 --> 00:02:01.002
+for each person one real observation about
+
+00:02:00.935 --> 00:02:03.440
+their business what it costs them and
+
+00:02:03.422 --> 00:02:07.240
+one free useful fix No generic templates
+
+00:02:09.086 --> 00:02:11.066
+Every email waits in the Outbox for
+
+00:02:10.998 --> 00:02:14.016
+your approval A pre-send check catches unfilled
+
+00:02:13.948 --> 00:02:17.654
+tags banned phrases and bad addresses Then
+
+00:02:17.586 --> 00:02:20.116
+Inroad sends from your own mailbox inside
+
+00:02:20.048 --> 00:02:22.128
+your daily limit and office hours
+
+00:02:23.976 --> 00:02:27.243
+Replies are read automatically Inroad drafts an
+
+00:02:27.176 --> 00:02:30.818
+answer sets auto-replies aside honors opt-outs
+
+00:02:31.076 --> 00:02:33.706
+stops sequences on a reply and flags
+
+00:02:33.638 --> 00:02:36.431
+bounces Anything it should not answer alone
+
+00:02:36.364 --> 00:02:37.144
+comes to you
+
+00:02:39.086 --> 00:02:41.516
+Everything is visible in the local dashboard
+
+00:02:41.799 --> 00:02:45.279
+what needs you campaigns people and numbers
+
+00:02:45.561 --> 00:02:47.916
+Inroad is open source on GitHub at
+
+00:02:47.849 --> 00:02:51.441
+CiphersLab slash Inroad Clone it star it
+
+00:02:51.511 --> 00:02:53.529
+and start finding your next customers

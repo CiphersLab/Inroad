@@ -26,6 +26,24 @@ It runs on your own machine, and by default nothing goes out until you approve i
 
 **Also new:** Inroad can think through **OpenCode** (`brain.provider: opencode`) and send through **Resend** (`channels.email.provider: resend`, replies read over IMAP). Both are opt-in and sit alongside the existing Claude, Codex, Gmail, Microsoft 365 and SMTP setups: see [OpenCode](docs/opencode.md) and [Resend](docs/resend.md).
 
+## Watch
+
+**How Inroad works** — finds companies that need what you sell, writes each person a personal cold email, sends it from your own mailbox, and handles the replies. 2:55.
+
+<video controls preload="metadata" poster="docs/videos/how-it-works.jpg" width="100%">
+  <source src="docs/videos/how-it-works.mp4" type="video/mp4">
+  <a href="docs/videos/how-it-works.mp4">Watch “How Inroad works” (MP4, 2:55)</a>
+</video>
+
+**How to set up Inroad on Windows** — from a PowerShell window to your first campaign: install, keys, train, signals, discover, connect, run. 2:52.
+
+<video controls preload="metadata" poster="docs/videos/how-to-setup.jpg" width="100%">
+  <source src="docs/videos/how-to-setup.mp4" type="video/mp4">
+  <a href="docs/videos/how-to-setup.mp4">Watch “How to set up Inroad on Windows” (MP4, 2:52)</a>
+</video>
+
+Narration scripts and captions are in [`docs/videos/`](docs/videos/) (`*-script.md`, `*.vtt`).
+
 ## Inside your agent
 
 Inroad lives where you already work: Claude Code, Claude desktop, Codex and OpenCode. Run `inroad connect` once (or press **Connect** in the dashboard), then ask your agent **"What needs me?"** or **"What did you do overnight?"**. It answers with a card in the chat: what Inroad did, what waits for your OK, how each campaign is doing. One click opens the full app beside the chat, already signed in. (In OpenCode the same answers arrive as text, and the app opens in your browser instead of a side panel.)
